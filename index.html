@@ -1,31 +1,142 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8e8ec">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8e8ec">
 <meta name="description" content="An editorial, date-driven University of Leicester medicine interview preparation studio.">
 <title>DiorInterviews — The Preparation Edit</title>
-<link rel="stylesheet" href="style.css"><script src="script.js" defer></script>
-</head><body>
+<link rel="stylesheet" href="./style.css">
+<script src="./script.js" defer>
+</script>
+</head>
+<body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="ribbon"><span>✧</span> THE MEDICINE INTERVIEW STUDIO  ·  WINTER 2026 <span>✧</span></div>
-<header class="header"><button class="brand" id="home-button" aria-label="DiorInterviews home"><img src="dior-motif.jpg" alt=""><span>Dior<span class="brand-soft">Interviews</span><small>THE PREPARATION EDIT</small></span></button><div class="header-date"><label for="date">STUDY DATE</label><input id="date" type="date" value="2026-12-02" aria-describedby="date-hint"><span id="date-hint" class="sr-only">Select a date to navigate to the matching preparation day.</span><button class="text-button" id="today" title="Use today's UK date">Today</button></div><button class="outline small" id="calendar-button" hidden><span aria-hidden="true">✳</span> Calendar</button><div id="edition" class="edition">LEICESTER<br>2027 ENTRY</div></header>
+<div class="ribbon"><span>✧</span> THE MEDICINE INTERVIEW STUDIO  ·  WINTER 2026 <span>✧</span>
+</div>
+<header class="header">
+<button type="button" class="brand" id="home-button" aria-label="DiorInterviews home"><img src="./dior-motif.jpg" width="40" height="48" alt=""><span>Dior<span class="brand-soft">Interviews</span><small>THE PREPARATION EDIT</small></span>
+</button>
+<div class="header-date">
+<label for="date">STUDY DATE</label>
+<input id="date" type="date" value="2026-12-02" aria-describedby="date-hint"><span id="date-hint" class="sr-only">Select a date to navigate to the matching preparation day.</span>
+<button type="button" class="text-button" id="today" title="Use today's UK date">Today</button>
+</div>
+<button type="button" class="outline small" id="calendar-button" hidden><span aria-hidden="true">✳</span> Calendar</button>
+<div id="edition" class="edition">LEICESTER<br>2027 ENTRY</div>
+</header>
 <main id="main">
 <section id="home" class="home" aria-labelledby="home-title">
-<div class="home-intro"><div class="intro-rule"><span></span><span class="eyebrow">THE WINTER COLLECTION &nbsp; / &nbsp; 2026</span><span></span></div><h1 id="home-title">The art of <em>preparation.</em></h1><p>A little closer to your white coat, every day. Choose your Leicester Medicine interview journey.</p></div>
+<div class="home-intro">
+<div class="intro-rule"><span></span><span class="eyebrow">THE WINTER COLLECTION &nbsp; / &nbsp; 2026</span><span></span>
+</div><h1 id="home-title">The art of <em>preparation.</em></h1><p>A little closer to your white coat, every day. Choose your Leicester Medicine interview journey.</p>
+</div>
 <div class="split" aria-label="Choose your preparation programme">
-<button class="plan plan-short" data-plan="14"><span class="plan-top"><span>CHAPTER COLLECTION &nbsp; 01</span><span>02–15 DEC</span></span><span class="plan-art"><span class="plan-art-caption">THE INTENSIVE EDIT</span><span class="giant">14<span>days</span></span><span class="plan-art-sub">THE ESSENTIALS, BEAUTIFULLY CURATED</span></span><span class="plan-bottom"><span class="plan-name">Fourteen days.<em>Fully prepared.</em></span><span class="plan-description">Every essential topic, daily timed MMI practice and a complete mock interview.</span><span class="mini-progress" aria-hidden="true"><span><i id="mini14"></i></span><b id="mini-label14">0% elapsed</b></span><span class="plan-action">Begin the intensive edit <span>↗</span></span></span></button>
-<button class="plan plan-long" data-plan="35"><span class="plan-top"><span>CHAPTER COLLECTION &nbsp; 02</span><span>02 DEC–05 JAN</span></span><span class="plan-art"><svg class="ribbon-art" viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="ribbonColor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0e8"/><stop offset=".4" stop-color="#dfb8bb"/><stop offset=".7" stop-color="#9e697e"/><stop offset="1" stop-color="#f9dce0"/></linearGradient></defs><g fill="none" stroke="url(#ribbonColor)" stroke-width="1.3"><ellipse cx="150" cy="150" rx="119" ry="55" transform="rotate(-40 150 150)"/><ellipse cx="150" cy="150" rx="119" ry="55" transform="rotate(40 150 150)"/><circle cx="150" cy="150" r="101"/><circle cx="150" cy="150" r="111" stroke-dasharray="2 8"/><path d="M150 150 C28 50 22 190 150 150 C278 50 284 190 150 150 M150 150 Q115 218 64 255 M150 150 Q185 218 236 255" stroke-width="2"/></g></svg><span class="plan-art-caption">THE MASTERY EDIT</span><span class="giant">35<span>days</span></span><span class="plan-art-sub">THE COMPLETE ART OF REFINEMENT</span></span><span class="plan-bottom"><span class="plan-name">Thirty-five days.<em>Beautifully refined.</em></span><span class="plan-description">The same 14-day foundation, with 21 additional days of advanced practice and refinement.</span><span class="mini-progress" aria-hidden="true"><span><i id="mini35"></i></span><b id="mini-label35">0% elapsed</b></span><span class="plan-action">Begin the mastery edit <span>↗</span></span></span></button>
-</div><div class="home-foot"><span>✧ &nbsp; A little progress every day.</span><span>35 chapters · 129 practice stations · no account needed</span></div>
+<button type="button" class="plan plan-short" data-plan="14"><span class="plan-top"><span>CHAPTER COLLECTION &nbsp; 01</span><span>02–15 DEC</span></span><span class="plan-art"><span class="plan-art-caption">THE INTENSIVE EDIT</span><span class="giant">14<span>days</span></span><span class="plan-art-sub">THE ESSENTIALS, BEAUTIFULLY CURATED</span></span><span class="plan-bottom"><span class="plan-name">Fourteen days.<em>Fully prepared.</em></span><span class="plan-description">Every essential topic, daily timed MMI practice and a complete mock interview.</span><span class="mini-progress" aria-hidden="true"><span><i id="mini14"></i></span><b id="mini-label14">0% elapsed</b></span><span class="plan-action">Begin the intensive edit <span>↗</span></span></span>
+</button>
+<button type="button" class="plan plan-long" data-plan="35"><span class="plan-top"><span>CHAPTER COLLECTION &nbsp; 02</span><span>02 DEC–05 JAN</span></span><span class="plan-art">
+<svg xmlns="http://www.w3.org/2000/svg" class="ribbon-art" viewBox="0 0 300 300" aria-hidden="true">
+<defs>
+<linearGradient id="ribbonColor" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#fff0e8"/>
+<stop offset=".4" stop-color="#dfb8bb"/>
+<stop offset=".7" stop-color="#9e697e"/>
+<stop offset="1" stop-color="#f9dce0"/>
+</linearGradient>
+</defs>
+<g fill="none" stroke="url(#ribbonColor)" stroke-width="1.3">
+<ellipse cx="150" cy="150" rx="119" ry="55" transform="rotate(-40 150 150)"/>
+<ellipse cx="150" cy="150" rx="119" ry="55" transform="rotate(40 150 150)"/>
+<circle cx="150" cy="150" r="101"/>
+<circle cx="150" cy="150" r="111" stroke-dasharray="2 8"/>
+<path d="M150 150 C28 50 22 190 150 150 C278 50 284 190 150 150 M150 150 Q115 218 64 255 M150 150 Q185 218 236 255" stroke-width="2"/>
+</g>
+</svg><span class="plan-art-caption">THE MASTERY EDIT</span><span class="giant">35<span>days</span></span><span class="plan-art-sub">THE COMPLETE ART OF REFINEMENT</span></span><span class="plan-bottom"><span class="plan-name">Thirty-five days.<em>Beautifully refined.</em></span><span class="plan-description">The same 14-day foundation, with 21 additional days of advanced practice and refinement.</span><span class="mini-progress" aria-hidden="true"><span><i id="mini35"></i></span><b id="mini-label35">0% elapsed</b></span><span class="plan-action">Begin the mastery edit <span>↗</span></span></span>
+</button>
+</div>
+<div class="home-foot"><span>✧ &nbsp; A little progress every day.</span><span>35 chapters · 129 practice stations · no account needed</span>
+</div>
 </section>
 <section id="journey" class="journey" hidden aria-label="Preparation programme">
-<div class="progress-shell"><div class="progress-top"><div><span class="eyebrow" id="plan-label"></span><span id="progress-detail" class="progress-detail"></span></div><div class="progress-numbers"><span id="elapsed-label"></span><strong id="percent">0%</strong></div></div><div class="progress-track" id="progress" role="progressbar" aria-label="Calendar time elapsed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div><div class="progress-ends"><span>02 DEC 2026</span><span id="progress-end"></span></div><div class="day-strip" id="day-strip" aria-label="Days in programme"></div></div>
-<div class="chapter-toolbar"><button class="text-button" id="change-plan">← All programmes</button><span id="chapter-count" aria-live="polite"></span><div class="quick-nav"><button class="outline small" id="quick-prev" aria-label="Previous day">↑</button><button class="outline small" id="quick-next" aria-label="Next day">↓</button></div><button class="text-button" id="jump-date">Go to selected date ↗</button></div>
-<article id="chapter" class="chapter" aria-live="off"></article>
-<nav class="chapter-nav" aria-label="Chapter navigation"><button class="outline" id="prev">↑ Previous day</button><span id="nav-label"></span><button class="primary" id="next">Next day ↓</button></nav>
+<div class="progress-shell">
+<div class="progress-top">
+<div><span class="eyebrow" id="plan-label"></span><span id="progress-detail" class="progress-detail"></span>
+</div>
+<div class="progress-numbers"><span id="elapsed-label"></span><strong id="percent">0%</strong>
+</div>
+</div>
+<div class="progress-track" id="progress" role="progressbar" aria-label="Calendar time elapsed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+<div id="progress-fill">
+</div>
+</div>
+<div class="progress-ends"><span>02 DEC 2026</span><span id="progress-end"></span>
+</div>
+<div class="day-strip" id="day-strip" aria-label="Days in programme">
+</div>
+</div>
+<div class="chapter-toolbar">
+<button type="button" class="text-button" id="change-plan">← All programmes</button><span id="chapter-count" aria-live="polite"></span>
+<div class="quick-nav">
+<button type="button" class="outline small" id="quick-prev" aria-label="Previous day">↑</button>
+<button type="button" class="outline small" id="quick-next" aria-label="Next day">↓</button>
+</div>
+<button type="button" class="text-button" id="jump-date">Go to selected date ↗</button>
+</div>
+<article id="chapter" class="chapter" aria-live="off">
+</article>
+<nav class="chapter-nav" aria-label="Chapter navigation">
+<button type="button" class="outline" id="prev">↑ Previous day</button><span id="nav-label"></span>
+<button type="button" class="primary" id="next">Next day ↓</button>
+</nav>
 </section>
 </main>
-<footer><span class="footer-brand">Dior<em>Interviews</em> ✧</span><span>Independent study resource · not affiliated with Dior or the University of Leicester</span><a href="https://le.ac.uk/medicine-interview" target="_blank" rel="noopener noreferrer">Official interview guidance ↗</a></footer>
-<dialog id="calendar-dialog" class="dialog"><div class="dialog-head"><div><span class="eyebrow">YOUR JOURNEY</span><h2>The day collection.</h2></div><button class="close" data-close="calendar-dialog" aria-label="Close calendar">×</button></div><p class="muted">Like opening a new window each day. Explore any chapter; nothing is saved.</p><div id="calendar-grid" class="calendar-grid"></div></dialog>
-<dialog id="station-dialog" class="dialog station-dialog"><div class="dialog-head"><div><span class="eyebrow" id="station-label"></span><h2 id="station-title">Practice station</h2></div><button class="close" data-close="station-dialog" aria-label="Close station">×</button></div><div id="station-content"></div><div class="timer"><div class="timer-top"><span id="timer-phase">READY · PRACTICE TIMER</span><label>Answer time <select id="answer-time"><option value="180">3 min</option><option value="300" selected>5 min</option><option value="420">7 min</option><option value="540">9 min</option></select></label></div><div id="timer-display" class="timer-display" aria-label="Time remaining">01:00</div><div class="timer-track"><div id="timer-fill"></div></div><div class="timer-actions"><button class="primary" id="timer-start">Start</button><button class="outline" id="timer-reset">Reset</button></div><p id="timer-status" aria-live="polite" class="muted">1 minute reading, then your selected answer time.</p></div><div id="station-extras"></div><div class="station-nav"><button class="outline" id="station-prev">← Previous</button><button class="outline" id="station-next">Next station →</button></div></dialog>
-<noscript><p class="noscript">Enable JavaScript to explore the preparation programmes.</p></noscript>
-</body></html>
+<footer><span class="footer-brand">Dior<em>Interviews</em> ✧</span><span>Independent study resource · not affiliated with Dior or the University of Leicester</span><a href="https://le.ac.uk/medicine-interview" target="_blank" rel="noopener noreferrer">Official interview guidance ↗</a>
+</footer>
+<dialog id="calendar-dialog" class="dialog" aria-labelledby="calendar-title">
+<div class="dialog-head">
+<div><span class="eyebrow">YOUR JOURNEY</span><h2 id="calendar-title">The day collection.</h2>
+</div>
+<button type="button" class="close" data-close="calendar-dialog" aria-label="Close calendar">×</button>
+</div><p class="muted">Like opening a new window each day. Explore any chapter; nothing is saved.</p>
+<div id="calendar-grid" class="calendar-grid">
+</div>
+</dialog>
+<dialog id="station-dialog" class="dialog station-dialog" aria-labelledby="station-title">
+<div class="dialog-head">
+<div><span class="eyebrow" id="station-label"></span><h2 id="station-title">Practice station</h2>
+</div>
+<button type="button" class="close" data-close="station-dialog" aria-label="Close station">×</button>
+</div>
+<div id="station-content">
+</div>
+<div class="timer">
+<div class="timer-top"><span id="timer-phase">READY · PRACTICE TIMER</span>
+<label>Answer time <select id="answer-time">
+<option value="180">3 min</option>
+<option value="300" selected>5 min</option>
+<option value="420">7 min</option>
+<option value="540">9 min</option>
+</select>
+</label>
+</div>
+<div id="timer-display" class="timer-display" aria-label="Time remaining">01:00</div>
+<div class="timer-track">
+<div id="timer-fill">
+</div>
+</div>
+<div class="timer-actions">
+<button type="button" class="primary" id="timer-start">Start</button>
+<button type="button" class="outline" id="timer-reset">Reset</button>
+</div><p id="timer-status" aria-live="polite" class="muted">1 minute reading, then your selected answer time.</p>
+</div>
+<div id="station-extras">
+</div>
+<div class="station-nav">
+<button type="button" class="outline" id="station-prev">← Previous</button>
+<button type="button" class="outline" id="station-next">Next station →</button>
+</div>
+</dialog>
+<noscript><p class="noscript">Enable JavaScript to explore the preparation programmes.</p>
+</noscript>
+</body>
+</html>
