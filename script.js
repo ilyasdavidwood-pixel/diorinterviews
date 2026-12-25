@@ -1,153 +1,498 @@
 'use strict';
-// DiorInterviews — standalone, date-driven study studio. No accounts or storage.
-const S=(title,question,follow='',extra={})=>({title,question,follow:follow?follow.split('|'):[],...extra});
-const D=(title,desc,topics,task,goal,stations)=>({title,desc,topics:topics.map(([name,items])=>({name,items:items.split('|')})),task,goal,stations});
-const math=(title,items)=>S(title,'Complete the following mental arithmetic questions without a calculator. Check units and estimates.','Explain how you checked your answers.',{math:items});
-const passage=(title,text,follow)=>S(title,'Read the fictional passage and discuss its meaning, evidence and implications.',follow,{passage:text});
-const role=(title,question,actor)=>S(title,question,'What did you do to check understanding?|What would you do differently?',{actor});
-const drawing=S('Practical communication','Guide your partner to reproduce this diagram without showing it to them.','How did you check understanding?|How did you respond to mistakes?|How does this relate to patient communication?',{drawing:true,actor:'Use blank paper and deliberately misunderstand one instruction. Ask for clarification.'});
-const mathsA=[['3.25 litres in millilitres','3,250 mL'],['22.5% of 320','72'],['One-sixth of 480','80'],['Reduce 640 by 12.5%','560'],['Split 1,200 in ratio 3:5; smaller share?','450'],['Mean of 14, 22, 18, 26, 20','20'],['10:48 plus 95 minutes','12:23'],['0.006 kg in grams','6 g'],['18 of 75 appointments cancelled: percentage?','24%'],['15 patients per hour for 3 hours 20 minutes','50']];
-const mathsB=[['15% of 460','69'],['0.85 litres in millilitres','850 mL'],['Percentage reduction from 360 to 270','25%'],['Divide £840 in ratio 3:4','£360 and £480'],['Three-fifths of 225','135'],['13:40 plus 105 minutes','15:25'],['Mean of 16,24,32,40,48','32'],['1,750 mg in grams','1.75 g']];
-const mockA=[
-S('Motivation for medicine','Why do you want to become a doctor, and how do you know your understanding of medicine is realistic?','Why not another healthcare profession?|What is the least appealing aspect?|How would you handle loss of motivation?'),
-S('Why Leicester?','What specifically attracts you to Leicester Medical School, and why would you thrive here?','Which course feature interests you?|What challenges might you face?|What would you contribute?'),
-role('Empathy role-play','A friend is struggling academically and feels everyone else is progressing faster. Speak to them.','Initially dismiss offers of help. Reveal concern about disappointing your family if the candidate listens.'),
-S('Ethical reasoning','Should patients whose lifestyle is associated with illness receive the same priority for NHS treatment as other patients?','How does justice apply?|How do social determinants influence choices?|Who should determine eligibility?'),
-S('Integrity','A medical student signs an attendance register for a compulsory session they did not attend. How would you respond?','What if it is their first time?|What if they are struggling personally?|Why does professional trust matter?'),
-S('Teamwork','Tell me about working with someone whose approach differed significantly from yours.','How did you manage differences?|What mistakes did you make?|How would this affect MDT working?'),
-math('Numeracy circuit',mathsA),
-passage('Digital consultations','A hospital introduced video consultations for routine follow-up. During six months, missed appointments decreased by 20% and many patients reported greater convenience. Some older patients and people without reliable internet struggled. Researchers recommended retaining face-to-face appointments.','Summarise the article.|What are the pros and cons?|Does this prove overall care improved?|How could the service be more inclusive?|What further evidence is needed?'),
-role('Giving instructions','Explain how to book an appointment using a typical online system to someone with little technology experience.','Misunderstand one instruction. Ask for clarification.'),
-S('Consent and capacity','An adult refuses an operation while their family demands intervention. Discuss the approach.','How is capacity assessed?|What information is needed?|What if capacity is absent?|How should family be involved?'),
-S('NHS challenges','If responsible for improving the NHS over five years, what three priorities would you choose?','Which comes first?|How would you fund it?|What unintended consequences might arise?|How would you measure improvement?'),
-S('Personal reflection','Tell me about a mistake or failure that changed your approach.','How did you take responsibility?|What changed afterwards?|How does this relate to patient safety?'),
-S('Appointment data','Compare these fictional clinics and explain what the data can and cannot tell us.','Which has the highest missed-appointment percentage?|Calculate C’s rate.|Why are absolute counts misleading?|How could access improve?',{table:[['Clinic','Attended','Missed'],['A','180','20'],['B','270','30'],['C','140','60'],['D','380','20']],answer:'A 10%; B 10%; C 30%; D 5%. C is highest.'}),
-S('Professional uncertainty','A colleague appears unusually tired, distracted and unable to concentrate on placement. What do you do?','What if they insist they are fine?|How do you balance compassion with patient safety?|When would you escalate?'),
-S('Abstract thinking','Is being a good person enough to make someone a good doctor?','What other qualities matter?|Can empathy be taught?|Is confidence always beneficial?|What do you need to develop?')];
-const mockB=[
-S('Career insight','What has work experience or volunteering taught you that reading could not?','Did anything challenge your expectations?'),
-S('Leicester insight','How would early clinical exposure, Healthcare Assistant experience and empathy-focused teaching develop you?','How would you handle early patient contact?'),
-S('Strengths and development','What is your greatest strength and most significant area for development?','What evidence shows improvement?'),
-role('Empathy role-play','A friend feels excluded from their friendship group and believes their concerns are insignificant. Speak to them.','Say: Other people have bigger problems than me. Observe the response.'),
-S('Confidentiality','A patient’s partner asks a practice for information about their recent appointment. How should this be handled?','When could disclosure without consent be justified?'),
-S('Resource allocation','Should the NHS fund an expensive treatment benefiting a small number of patients?','How should individual benefit be balanced against wider needs?'),
-S('Leadership','Describe leadership without being formally appointed leader.','What distinguishes leadership from taking control?'),
-S('Patient safety','You make a mistake during supervised clinical activity, but no immediate harm is apparent. What should you do?','Why report near misses?'),
-S('Health inequalities','Why might two patients with the same condition have different outcomes?','What can doctors realistically do?'),
-S('Medical innovation','Will AI make doctors more or less important?','Who is accountable when an AI-supported decision is incorrect?'),
-passage('Research comprehension','A community health programme offered regular health education sessions to 400 residents. After a year participants reported greater confidence managing health. Participation was voluntary and researchers had no comparison group.','Main finding?|Limitations?|Does this establish improved health outcomes?|How would you improve the research?'),
-math('Final numeracy',mathsB),
-S('Public health','Is preventing disease more important than treating disease?','Balance long-term prevention with immediate needs.'),
-S('Resilience','Your usual revision methods no longer work at medical school. What would you do?','When and from whom would you seek support?'),
-S('Final suitability','What would make you a valuable member of Leicester Medical School?','How would your values and experiences benefit other students and future patients?')];
-const days=[
-D('Motivation & career insight','Begin with the reason behind your journey.',[
-['Motivation for medicine','Why medicine and why a doctor rather than another healthcare professional?|Personal motivation, scientific interest, patient care and experiences confirming your decision|Intrinsic versus extrinsic motivation; realistic expectations'],['Medical career insight','Clinical and non-clinical responsibilities; accountability and patient-centred care|Lifelong learning, evidence-based decisions, managing uncertainty|Rewards, workload, emotional demands, work-life balance, recognising limitations and seeking support'],['Personal suitability','Qualities of a good doctor; medical school expectations|Independent learning and contribution to the profession']], 'Complete a four-station baseline mock covering motivation, ethics, communication and problem-solving. Identify your biggest weaknesses.','Give an authentic, flexible motivation answer.',[
-S('Why medicine?','Why do you want to study medicine, and what experiences have confirmed this is right for you?','Why not nursing or biomedical science?|What will be most challenging?'),S('Qualities of a doctor','What makes an excellent doctor, and how have you demonstrated these qualities?','Which quality needs development?|Can an academically excellent person be a poor doctor?'),S('Career realities','Medicine involves uncertainty, responsibility and personal sacrifices. Why are you still motivated?','How would you manage pressure?|What if medicine did not meet your expectations?')]),
-D('Why Leicester?','Make your reasons specific, personal and convincing.',[
-['Curriculum and teaching','Patient-focused integrated curriculum, lectures, small-group work and clinical teaching; not a PBL course|Early patient contact and Healthcare Assistant training; benefits and challenges|Anatomical dissection, respect for donors and clinical skills|Phase 1 scientific foundations; Phase 2 clinical placements'],['Leicester opportunities','Stoneygate Centre for Empathic Healthcare|Regional placements, research and intercalation|Student support, societies, diversity and wider university environment'],['Your connection','Feature → personal experience or learning preference → benefit for your development|Prepare five reasons; check current official course information']], 'Explain five personal reasons for Leicester. Research official course details and practise aloud.','Connect specific features to your own development.',[
-S('Why Leicester?','Why have you chosen Leicester to study medicine?','What distinguishes it?|How does its teaching suit you?'),S('Early clinical exposure','How could early patient contact and Healthcare Assistant training influence your development?','What challenges could arise?|What can doctors learn from HCAs?'),S('Making the most of Leicester','How would you make the most of Leicester’s curriculum, empathy education, dissection and research?','Which interests you most?|What would you contribute?')]),
-D('Personal qualities & reflection','Build a bank of experiences, not scripts.',[
-['Personal qualities','Teamwork, leadership, empathy, resilience, adaptability, integrity and accountability|Organisation, initiative, self-awareness, conscientiousness and problem-solving|Conflict resolution, cultural sensitivity, reflection, healthy coping and seeking help'],['Experience bank','Work experience, volunteering, employment, school, extracurricular activities and UCAS application|Setbacks, criticism, mistakes, teamwork and leadership|Use STARR: situation, task, action, result, reflection']], 'Build 10–12 genuine examples and answer eight personal questions with spontaneous follow-ups.','Provide evidence and meaningful reflection for each major quality.',[
-S('Team difficulties','Describe a time you worked in a team experiencing disagreement.','What was your role?|How did you lead?|What would you do differently?'),S('Setbacks','Tell me about a significant mistake, setback or criticism.','How did you respond?|What did you learn?|How will it help at medical school?'),S('Empathy and responsibility','Describe a time you demonstrated empathy, adaptability or responsibility.','How did you recognise needs?|What limitations did you identify?|How does it relate to medicine?')]),
-D('Medical ethics','Think beyond simply naming the four pillars.',[
-['Core principles','Autonomy: respect informed decisions; beneficence: act in patients’ interests|Non-maleficence: avoid unnecessary harm; justice: fair and equitable care|Conflicting principles, patient-centred care, shared decisions, paternalism, risk and benefit|Equality vs equity, individual rights vs society'],['Wider ethical issues','Limited resources, organ donation, allocation and fairness|Treatment refusal; cultural and religious beliefs|End-of-life and palliative care, DNACPR, assisted dying debate and safeguards (check current legal status)|Reproductive healthcare, vaccination and public health ethics'],['Additional breadth','Genetic testing, research ethics, AI accountability and private healthcare|Framework: establish facts → stakeholders → principles → options → professional/legal considerations → justified conclusion']], 'Practise six ethical scenarios and consider opposing arguments before reaching a conclusion.','Apply ethical principles naturally and proportionately.',[
-S('Treatment refusal','An adult with capacity refuses an important treatment; their family insists it should proceed. Discuss.','Which principles conflict?|What if religious beliefs influence the decision?'),S('Organ allocation','Two patients need a transplant but only one suitable organ is available. How should allocation be decided?','Should age or previous lifestyle matter?|How can fairness be protected?'),S('Public health ethics','Should individual freedom ever be restricted to protect public health?','Consider vaccination and infection prevention.|How do the principles conflict?|What safeguards matter?')]),
-D('Medical law & safeguarding','Balance patient autonomy, confidentiality and safety.',[
-['Consent and capacity','Valid consent: informed, voluntary and given by someone with relevant capacity|Mental Capacity Act 2005: five principles; capacity is presumed, decision- and time-specific|Support decision-making; understand, retain, use/weigh and communicate; unwise decisions alone do not prove incapacity|Best interests, least restrictive options, advance decisions and lasting power of attorney'],['Young patients and confidentiality','Gillick competence for under-16 consent; Fraser guidelines relate specifically to contraceptive advice and treatment|Confidentiality, consent to sharing, legal obligations and justified public-interest disclosure|Safeguarding, appropriate escalation and proportionate sharing'],['Professional responsibilities','Duty of care; patient data protection; equality and reasonable adjustments|Recognise the limits of a medical student’s role; seek senior guidance']], 'Practise five scenarios balancing confidentiality, autonomy and safety.','Recognise legal principles and know when to seek senior support.',[
-S('Young patient','A 15-year-old asks for confidential medical advice and does not want their parents informed. How should the doctor approach this?','How does Gillick competence apply?|When might confidentiality be reconsidered?|How does safeguarding affect this?'),S('Capacity','An older patient refuses treatment, and family believes they lack capacity. What should be considered?','How is capacity assessed?|Does an unwise decision prove incapacity?|What if capacity is absent?'),S('Confidentiality and safety','A confidential disclosure raises concerns about someone else’s safety. How should it be managed?','Is confidentiality absolute?|What information should be shared and with whom?|When seek senior guidance?')]),
-D('Communication & empathy','Make people feel genuinely heard.',[
-['Communication fundamentals','Active listening, open and closed questions, verbal and non-verbal communication|Tone, pace, rapport, jargon-free explanations, checking understanding and summarising|Communicating uncertainty and shared decisions'],['Empathy and emotional intelligence','Empathy vs sympathy vs compassion; acknowledge emotions and avoid judgement|Respond to silence, anxiety, distress, frustration and grief; avoid false reassurance|Professional boundaries and supportive next steps'],['Adaptable communication','Language barriers, disability, accessibility and cultural sensitivity|De-escalation, appropriate apologies, managing expectations and conflict|Listen → acknowledge → explore → respond → check understanding']], 'Complete five or six role-plays, varying the actor’s responses.','Listen and adapt instead of reciting empathetic phrases.',[
-role('Disappointed friend','Your friend has been rejected from their preferred university and feels they disappointed family. Speak to them.','Begin withdrawn; gradually reveal concerns if listened to.'),role('Angry patient','You are a medical student volunteering in hospital. A patient is frustrated by a long appointment delay. Speak to them.','Ask why nobody explained the delay and whether the candidate can guarantee a time.'),role('Anxious individual','Someone worries about an appointment after previously feeling ignored by healthcare professionals. Speak to them.','Express distrust and worry about not understanding medical information.')]),
-D('GMC & professionalism','Put patient safety, honesty and responsibility first.',[
-['GMC domains','Knowledge, skills and development|Patients, partnership and communication|Colleagues, culture and safety|Trust and professionalism'],['Professional responsibilities','Duty of candour, integrity, accountability, professional boundaries and fitness to practise|Raising concerns, whistleblowing, challenging hierarchy, working within competence|Confidentiality, social media, academic dishonesty, conflicts of interest, discrimination and bullying'],['Patient safety','Errors and near misses; reporting and learning; just culture and human factors|Effective handovers, managing risk and uncertainty, supervision and personal health|Proportionate escalation and support']], 'Complete a six-station mini-mock covering Days 1–7.','Consistently demonstrate safe, honest and professional judgement.',[
-S('Senior error','You notice a senior professional may have made an error affecting a patient. What do you do?','What if uncertain?|What if dismissed?|How does candour apply?'),S('Academic integrity','A close friend admits cheating in an examination and asks you not to tell. What do you do?','What if friendship is damaged?|Why does this matter for patient safety?'),S('Social media','A student posts about a patient encounter without naming the patient. Discuss.','Could confidentiality still be breached?|How would you approach the student?|Which GMC principles apply?')]),
-D('The NHS & multidisciplinary teams','Understand the healthcare system and your future role.',[
-['NHS foundations','Founded 1948; tax-based funding; care based on clinical need; generally free at point of use with exceptions|Seven NHS Constitution principles; rights and responsibilities; public vs private care|Six values: working together for patients, respect and dignity, commitment to quality of care, compassion, improving lives, everyone counts'],['Structure and organisations','Primary, secondary, tertiary, community and social care; integrated care; prevention|GMC, NICE, CQC, BMA and royal colleges; understand distinct roles|Medical school, foundation, specialty/GP training and continuing development'],['Multidisciplinary teamwork','Doctors, nurses, pharmacists, physiotherapists, occupational therapists, paramedics, HCAs, social workers, physician associates and allied professionals|Complementary roles, communication, handover and coordinated discharge']], 'Explain the NHS in two minutes to someone without healthcare knowledge.','Explain how the system works and why teamwork matters.',[
-S('NHS structure','Explain the NHS, its founding principles, funding and levels of care.','Strengths and limitations?|How can primary care reduce pressure?'),S('MDT','Why is multidisciplinary teamwork essential?','What can doctors learn from other professions?|What happens when communication breaks down?|Which NHS values apply?'),S('Discharge','An older patient is medically ready to leave hospital but cannot safely return home. How can teams help?','Why might discharge be delayed?|How would coordination benefit patients?')]),
-D('NHS challenges & current affairs','Discuss issues with evidence, balance and compassion.',[
-['Six deeper topics','Waiting lists: causes, patient impact, capacity and solutions|Workforce recruitment, retention and workload; industrial action and patient safety|Funding, efficiency and sustainable resource allocation|Health inequalities, barriers and deprivation|AI: efficiency, accuracy, bias and accountability|Antimicrobial resistance and responsible prescribing'],['Wider issues','Ageing, chronic illness, social care, delayed discharge, GP access and emergency department pressures|Mental health services and stigma; vaccination, prevention and public trust|Obesity-related public health and social determinants; non-judgemental care|Assisted dying debate; climate change and sustainability; digital exclusion; public/private care'],['Discussion approach','Issue → causes → impact → solutions → limitations|Check current facts, legislation and industrial action before interview; avoid memorising unnecessary statistics']], 'Hold three balanced debates. Read a recent healthcare story from a reliable source.','Discuss current issues without unsupported claims or one-sided arguments.',[
-S('NHS priority','What is the greatest challenge currently facing the NHS and how should it be addressed?','Causes?|Impact on staff and patients?|Limitations of solutions?'),S('Industrial action','Discuss ethical and practical issues surrounding healthcare industrial action.','How balance welfare and safety?|What could improve recruitment and retention?'),S('Recent news','Tell me about a recent healthcare news story and its wider significance.','What evidence supports it?|Who benefits or is disadvantaged?|How could it affect doctors?')]),
-D('Numeracy & comprehension','Build accuracy, clarity and evidence-based reasoning.',[
-['Numeracy','Mental multiplication/division, percentages and percentage change|Fractions, decimals, ratios, proportions and unit conversions|Time calculations, averages, basic probability, graphs and word problems|Estimate, check units and practise without calculator'],['Comprehension and data','Summarise unfamiliar passages; extract main message and supporting evidence|Facts vs opinions; bias, assumptions, sample size and representativeness|Tables, trends, absolute vs relative changes, misleading graphs|Correlation vs causation; limitations and uncertainty'],['Critical thinking','Clarify problems and missing information; evaluate options, risks and benefits|Prioritise, justify conclusions and avoid unsupported inferences']], 'Complete 40 mixed maths questions across the topic areas, two passages and two data tasks. Aim for 90% practice accuracy, not an official pass mark.','Reason clearly from unfamiliar information.',[
-math('Mental arithmetic',[['35% of 240','84'],['0.075 litres in millilitres','75 mL'],['Percentage decrease from 800 to 680','15%'],['£4,500 split 2:3:5; second share','£1,350'],['09:15 plus seven 18-minute appointments','11:21'],['Mean of 12,18,24,30','21'],['2.4 g in mg','2,400 mg'],['Three-eighths of 160 cancelled; how many remain?','100']]),passage('Exercise study','A study followed 500 adults who exercised regularly and 500 who exercised infrequently. After three years the regular group reported better mental wellbeing. Income, employment and existing health conditions differed. Participants were not randomly allocated.','Summarise.|Does it prove causation?|What limitations?|How could it be improved?|How should findings be communicated?'),S('Waiting-time data','Interpret this fictional hospital waiting-time dataset.','Describe the trend.|Percentage reduction from March to June?|Possible explanations?|Does this prove better care?|What else is needed?',{table:[['Month','Average minutes'],['Jan','60'],['Feb','75'],['Mar','90'],['Apr','80'],['May','65'],['Jun','45']],answer:'March to June: 50% decrease. Waiting times alone do not establish quality.'})]),
-D('Public health, research & innovation','Broaden your knowledge without cramming technical details.',[
-['Public health and prevention','Social determinants; individual and societal responsibility; health promotion and literacy|Primary, secondary and tertiary prevention; screening pros/cons; vaccination|Chronic disease prevention, environment and health education'],['Inequalities and diversity','Equality vs equity; deprivation, geography, cultural/language barriers and disability|Ethnic disparities, discrimination, implicit bias, digital exclusion and mental health access|Reasonable adjustments, vulnerable populations and inverse care law'],['Medical research','Evidence-based medicine: research, clinical expertise and patient preferences|Clinical trials, randomisation, blinding, placebo, observational studies and systematic reviews|Sample size, validity, bias, confounding, absolute/relative risk and uncertainty|Research ethics, informed consent, safety and oversight'],['Future of medicine','AI, genomics, genetic testing, personalised medicine, telemedicine, digital records, robotics and wearables|Data privacy, cybersecurity, accountability, inequalities and human empathy']], 'Complete a public health, inequalities, research and innovation station. Focus on concepts rather than university-level statistics.','Discuss wider scientific and societal contexts thoughtfully.',[
-S('Inequalities','Why do deprived areas often experience poorer health outcomes, and what can doctors and society do?','Equality vs equity?|Role of prevention?|How improve accessibility?'),S('Screening','A national screening programme is proposed. What should be considered?','Benefits and drawbacks?|Evidence required?|Ethical and financial issues?'),S('AI in diagnosis','A hospital introduces AI to assist diagnosis. Discuss benefits, risks and ethics.','What if an incorrect recommendation occurs?|How can bias affect outcomes?|How could AI/genomics change doctors’ roles?')]),
-D('Practical stations & prioritisation','Bring everything together through unfamiliar tasks and decisions.',[
-['A / Prioritisation and resource allocation','Assess urgency, severity, risk of harm, immediate safety and consequences of delay|Time sensitivity, potential benefit, available staff/equipment/funding/time and vulnerability|Justice, equity, non-discrimination; delegate and escalate appropriately|Gather facts → identify immediate risks → compare competing needs → consider fairness → decide/delegate/justify → reassess|Hospital beds, organ allocation, NHS funding, limited staffing, competing tasks and population needs|Urgency, severity and potential benefit differ; real clinical decisions require qualified assessment and guidance'],['B / Problem-solving and decisions','Identify underlying problem, stakeholders, missing information and assumptions|Generate options; compare risks, benefits and consequences; justify and review|Adapt to changing facts and know when to seek help'],['C / Practical communication','Step-by-step instructions, following directions, describing objects and visual information|Explain unfamiliar concepts and graphs; use accessible language|Check understanding, encourage questions, respond to mistakes patiently, offer feedback'],['D / Teamwork and leadership','Delegation, strengths, fair responsibilities and inclusive participation|Negotiation, compromise, supporting struggling peers, constructive feedback|Challenge inappropriate behaviour; know when to lead or follow'],['E / Uncertainty, risk and pressure','Recognise limits, avoid assumptions, seek clarification and assistance|Assess risks and benefits; work within competence; remain composed|Respond to errors and unexpected follow-ups; recover after a difficult station'],['F / Creative and abstract thinking','Generate realistic solutions, challenge assumptions, consider perspectives|Defend balanced arguments, consider unintended consequences, apply ethics beyond medicine']], 'Complete six to eight random mini-stations. Use the three detailed stations here; repeat with different constraints and questions.','Approach unfamiliar tasks with logical, fair, safe and adaptable judgement.',[
-S('Healthcare prioritisation','A hospital has limited beds, staff and resources. Explain how the healthcare team should approach prioritising the patients below. There is deliberately insufficient information to rank everyone definitively.','What factors influence priorities?|Urgency versus severity?|Consequences of delay?|Should age influence decisions?|How could delegation help?|What if B deteriorates?|How ensure fairness?|What are your limitations as a student?',{table:[['Patient','Circumstances'],['A','Sudden and serious deterioration'],['B','Stable, waiting several hours'],['C','Time-sensitive treatment to prevent deterioration'],['D','Older, stable, cannot safely return home without support'],['E','Distressed, no identified immediate physical danger']]}),drawing,S('Community resource allocation','Your team has £100,000 to improve health in a deprived community with poor GP access, limited mental health support, low prevention uptake, social isolation, language barriers and poor transport. Your team disagrees on funding. How would you approach this?','What information and stakeholders?|How assess urgency, risk and benefit?|Immediate needs vs long-term prevention?|How include vulnerable groups?|What if the team disagrees?|What if the budget is halved?|How measure success?')]),
-D('Full mock interview','A realistic, unfamiliar circuit. Trust your preparation.',[
-['Mock format','Select seven stations including motivation, empathy, numeracy and comprehension|Include ethics/professionalism, reflection, problem-solving and healthcare knowledge|Practice timing: 1 minute reading and configurable answering; follow your invitation for actual timings'],['Mock rules','No advance questions, no restarts, no coaching during stations|Formal transitions; challenging follow-ups; feedback at the end|Record only with permission; move on mentally between stations'],['Feedback and improvement','Identify three weakest stations and recurring mistakes|Repeat weak areas using new questions; assess relevance, reasoning, judgement, communication and reflection']], 'Run a full approximately one-hour mock. Ask your partner to select from the 15 stations below.','Show consistent performance and identify final improvements.',mockA),
-D('Final consolidation','Light revision, confidence and rest.',[
-['Morning or early afternoon','Review motivation, Leicester, personal examples, ethics, GMC, NHS values and numeracy mistakes|Short mixed mock of weak topics; choose only three to five questions from the bank'],['Later in the day','Check interview instructions and required documents; confirm certificates and forms were submitted by their deadlines|Prepare clothing and belongings; plan travel or online setup|Finish studying early and sleep sufficiently']], 'Keep today light. Review your key points, check logistics and rest. If on the 35-day programme, continue tomorrow.','Arrive rested and ready to think clearly.',mockB)
-];
-const E=(title,desc,topics,task,goal,qs)=>D(title,desc,topics,task,goal,qs.map(x=>Array.isArray(x)?S(...x):x));
-days.push(
-E('Complex medical ethics','Move from principles to nuanced judgement.',[['Advanced reasoning','Conflicting principles, ethical uncertainty and individual vs societal interests|Limited resources, organ allocation and fairness|End-of-life care, treatment refusal, cultural and religious disagreements|Patient autonomy vs professional responsibility']], 'Complete six ethical scenarios; change a detail halfway through.','Adapt reasoning rather than defend a predetermined conclusion.',[['Individual vs society','Should doctors ever prioritise society’s interests over an individual patient?','Which safeguards are needed?'],['Quality of life','Should the NHS consider expected quality of life when allocating resources?','What fairness concerns arise?'],['Requested treatment','A patient requests treatment their doctor considers inappropriate. How should competing duties be balanced?','How would you explain the decision?']]),
-E('Advanced medical law','Practise scenarios with overlapping duties.',[['Capacity and consent','Fluctuating capacity; support decision-making; consent and refusal|Best interests, advance decisions, family involvement'],['Confidentiality and safeguarding','Gillick competence and Fraser guidelines; confidentiality exceptions|Proportionate disclosure, safeguarding and escalation']], 'Complete six legal/ethical scenarios.','Respect autonomy and recognise when senior support is required.',[['Fluctuating capacity','A patient’s capacity fluctuates. How should decisions about treatment be approached?','What information is needed?'],['Safeguarding','A young patient reveals a safeguarding concern but begs you not to tell. What should you consider?','How would you explain confidentiality limits?'],['Advance decisions','Family disagrees with an applicable advance decision refusing treatment. How should the team respond?','What support could be offered?']]),
-E('Inclusive healthcare','Recognise and respond to different needs.',[['Inequalities','Socioeconomic, geographic and ethnic disparities; inverse care law and social determinants|Health literacy, digital exclusion and language barriers'],['Inclusive practice','Disability and reasonable adjustments; unconscious bias and discrimination|Avoid assumptions; improve access and support vulnerable people']], 'Practise three inequalities scenarios and two accessibility role-plays.','Consider individual circumstances without stereotyping.',[['Equality and equity','What is the difference between equality and equity and how should they influence NHS services?','Give an example.'],['Access barriers','A patient repeatedly misses appointments because of financial, transport and employment difficulties. How should the team respond?','How avoid blame?'],['Unconscious bias','How might unconscious bias influence clinical decisions, and how can professionals reduce its impact?','What could organisations do?']]),
-E('Advanced public health','Balance prevention, evidence and public trust.',[['Prevention','Screening benefits and harms, vaccination, health promotion and chronic disease prevention|Individual choice vs public responsibility; misinformation and trust|Environmental health and allocation of prevention funding']], 'Design a hypothetical public health campaign and defend its benefits and limits.','Evaluate interventions ethically, practically and financially.',[['Responsibility','Should governments or individuals have greater responsibility for population health?','What about social determinants?'],['Screening','A screening programme detects disease earlier but produces false positives and unnecessary investigations. Should it be introduced?','What evidence is required?'],['Public trust','How would you design a campaign addressing health misinformation while maintaining trust?','How measure success?']]),
-E('Medical research','Evaluate evidence rather than accept claims automatically.',[['Evidence and methods','Trial design, randomisation, placebo, blinding and informed consent|Reliability, validity, sample size, selection bias and confounding|Absolute and relative risk, correlation and causation, evidence-based decisions']], 'Analyse three unfamiliar research summaries and explain findings in everyday language.','Communicate evidence and uncertainty accurately.',[['Promising research','A pharmaceutical company publishes promising results for a new treatment. What do you need before accepting its conclusions?','What biases could occur?'],['Placebos','Is it ethical to use placebos in clinical trials?','When might this be inappropriate?'],['Contradictory evidence','Two studies reach contradictory conclusions about the same treatment. How should a doctor interpret and communicate this?','What evidence would help?']]),
-E('Future of medicine','Consider innovation without losing the human element.',[['Technology','AI, genomics, personalised medicine, telemedicine, digital records, robotics and wearables|Patient privacy, algorithmic bias, digital access and accountability|Human empathy and the evolving doctor’s role']], 'Complete three innovation ethics stations and an AI debate.','Discuss technology’s opportunities and limitations realistically.',[['AI fairness','An AI diagnostic system performs better overall but is less accurate for certain population groups. Should it be introduced?','What safeguards are required?'],['Genetic information','What ethical issues arise when genetic testing reveals information relevant to relatives?','How does confidentiality apply?'],['Remote consultations','Should remote consultations become the default for routine appointments?','Who may be disadvantaged?']]),
-E('Mock & consolidation','Turn your deeper knowledge into better performance.',[['Review','Ethics, law, public health, inequalities, research, innovation and current affairs|Review Day 13 feedback; identify recurring weaknesses|Timed numeracy and unfamiliar comprehension']], 'Run a full one-hour mock using four unused questions from Days 13–14 plus these three. Compare results; keep evening light.','Identify three improvements and three remaining weaknesses.',[['Integrated ethics','Should publicly funded healthcare always prioritise treatments supported by the strongest scientific evidence?','How does fairness apply?'],['Reflection','What has changed your understanding of being a doctor during interview preparation?','Give a concrete example.'],['Critical thinking','A hospital introduces a policy and patient outcomes subsequently improve. Does this demonstrate effectiveness?','What other factors matter?']]),
-E('Advanced empathy','Respond to emotions without scripted phrases.',[['Communication','Distress, frustration, grief, active listening and unspoken concerns|Silence, non-judgement, managing expectations and professional boundaries|Compassionate support without false reassurance']], 'Complete six role-plays with natural actor responses.','Demonstrate genuine listening and adaptability.',[role('Bereavement','A friend recently experienced a bereavement and feels others do not understand. Speak to them.','Respond naturally and do not rush to accept advice.'),role('Feeling dismissed','A patient believes their concerns have repeatedly been dismissed. Listen and respond as a medical student.','Express frustration and ask whether they will be taken seriously.'),role('Seeking support','A fellow student is embarrassed about needing additional academic support. Discuss their concerns.','Express concern about being judged.')]),
-E('Advanced professionalism','Act with integrity when the right choice is uncomfortable.',[['Professional courage','Challenging hierarchy, raising concerns, candour and handling mistakes|Conflicts of interest, confidentiality, discrimination and fitness to practise|Limits of competence, human factors, patient safety and learning from errors']], 'Complete six scenarios involving uncomfortable decisions and challenging follow-ups.','Show professional courage, compassion and proportionate escalation.',[['Hierarchy','A senior doctor publicly criticises a junior colleague in front of patients. What would you do?','What if the senior is your supervisor?'],['Conflicts of interest','A professional receives gifts from a company whose products they recommend. Discuss the implications.','How could trust be protected?'],['Safety concern','A supervisor discourages raising a legitimate safety concern because it could damage the department’s reputation. How do you respond?','What if your concern is uncertain?']]),
-E('Teamwork & leadership','Support the team, not just the outcome.',[['Team dynamics','Leadership styles, delegation, shared responsibility and inclusive decision-making|Supporting struggling teammates, feedback and conflict resolution|MDT working, adapting between leading and following']], 'Complete three conflict scenarios, two experience stations and one collaborative task.','Show flexible, inclusive leadership.',[['Supporting others','Tell me about supporting a team member who was not contributing effectively.','How did you understand their perspective?'],['MDT disagreement','Two professionals disagree about a patient’s care. How could the team resolve this?','How should the patient be involved?'],['Leadership style','Should a leader decide independently or encourage others to decide? Justify with an experience.','When might your approach change?']]),
-E('Resilience & self-awareness','Reflect on growth, limitations and support.',[['Self-awareness','Failure, academic pressure, personal limits and constructive criticism|Seeking support, healthy coping, organisation and reflective practice|Adaptation after mistakes and maintaining professional standards']], 'Revisit 10–12 experiences and strengthen the reflections.','Show realistic self-awareness and willingness to learn.',[['Adaptability','Describe a time your initial approach failed. How did you adapt?','What changed?'],['Academic pressure','You are struggling at medical school while peers appear to be coping. How would you manage?','When seek support?'],['Changing perspective','What did you previously believe about yourself that you have reconsidered?','What caused this change?']]),
-E('Advanced comprehension & numeracy','Interpret contradictory information accurately.',[['Data and evidence','Implicit assumptions, conflicting evidence, research limitations, risk and misleading statistics|Graph interpretation, summarising under time pressure and logical reasoning|Mixed mental arithmetic and checking units']], 'Complete four passages, three data tasks and two short timed maths tests.','Maintain accuracy and clear reasoning under pressure.',[passage('Hospital comparison','Hospital A had shorter waiting times than Hospital B, but B treated more complex patients and A had fewer specialist departments. Researchers concluded waiting times alone were insufficient to compare care quality.','Explain findings and limitations.|What other quality measures are needed?'),math('Advanced arithmetic',[['Population rises from 2,400 to 2,760: % increase','15%'],['17.5% of 400','70'],['0.025 kg in milligrams','25,000 mg'],['420 split 7:5: smaller share','175'],['Cancellation rate falls 20% to 15%: percentage-point and relative reductions','5 percentage points; 25%']]),S('Outcome data','Calculate each hospital’s positive outcome rate and discuss comparisons.','Which appears best?|Why might comparison mislead?|What else is needed?',{table:[['Hospital','Treated','Positive outcomes'],['A','200','160'],['B','400','300'],['C','100','90'],['D','500','350']],answer:'A 80%; B 75%; C 90%; D 70%. C has highest reported rate; case mix matters.'})]),
-E('Problem-solving & uncertainty','Adapt when the situation changes.',[['Practical decisions','Prioritisation by urgency, severity, risk, resources, potential benefit and fairness|Delegation, escalation, clear instructions and collaboration|Creative problem-solving, clarification, incomplete information and reassessment']], 'Complete six unfamiliar practical stations with changing information.','Adapt reasoning rather than rush into a decision.',[['Group project','Two group members are absent, the deadline changes and the remaining team disagrees about responsibilities. How do you manage?','What if the deadline moves again?'],['Community needs','A community has limited resources. How would you identify its greatest needs without unsupported assumptions?','How would you prioritise risk and benefit?'],['Uncertainty on placement','A patient asks a question and you do not know the answer. How would you respond while maintaining trust?','When would you seek help?']]),
-E('Challenging full mock','Practise thinking clearly under follow-up questions.',[['Performance under pressure','Full mixed circuit with unfamiliar questions and balanced challenges|Consider opposing arguments, limitations and what would change your mind|Review whether structure and clarity decline when challenged']], 'Use four unused stations from Days 13–14 plus the three below. Review recording only with permission.','Remain flexible and thoughtful when questioned.',[['Abstract reasoning','Should doctors always remain emotionally detached to make objective decisions?','Can empathy improve decisions?'],['Professional judgement','Is it ever acceptable for a healthcare professional to withhold information from a patient?','What principles and safeguards apply?'],['Personal insight','Tell me something about yourself that might make you less suited to medicine. How are you addressing it?','How do you know you are improving?']]),
-E('Leicester mastery','Make your university-specific answers distinctive.',[['Course review','Integrated curriculum, early patient contact, HCA experience and dissection|Clinical skills, placements, empathy education, research, intercalation and student support|Personal reasons and contribution to Leicester']], 'Answer ten Leicester-specific questions without notes.','Give specific, credible and personal reasons.',[['Teaching approach','Compare Leicester’s integrated patient-focused teaching with other approaches. Why does Leicester suit you?','How would you manage the challenges?'],['Clinical and empathy education','Why might Leicester emphasise empathy, early clinical contact and HCA experience?','How would that shape you?'],['Future development','Imagine completing five years at Leicester. What qualities, experiences and skills would you hope to develop?','How would you contribute?']]),
-E('Personal answer refinement','Make every example authentic and reflective.',[['Review','Why medicine, why doctor, why Leicester, career insight and UCAS application|Work experience, volunteering, strengths, weaknesses, teamwork, leadership and resilience|Mistakes, evidence and reflections; concise and developed versions']], 'Answer 15 randomly selected personal questions using your experience bank.','Deliver natural answers rather than rehearsed speeches.',[['One experience','If you could choose only one experience to demonstrate suitability for medicine, what would it be?','What did you learn?'],['Perspective','Tell me about recognising someone else’s perspective was more appropriate than yours.','How did you respond?'],['Hidden strength','What personal quality is not immediately obvious from your academic achievements or UCAS application?','Give evidence.']]),
-E('Final numeracy & comprehension','Eliminate avoidable errors.',[['Review','Percentages, ratios, fractions, decimals, conversions, time, averages and mental arithmetic|Graphs, tables, research passages, bias and critical evaluation|Classify mistakes: calculation, knowledge, reading or timing']], 'Complete three short maths tests, three passages and two data exercises.','Achieve consistent accuracy and clear reasoning.',[math('Mixed numeracy',[['12.5% of 720','90'],['0.45 litres in mL','450 mL'],['Decrease from 250 to 210: percent','16%'],['Split 560 in ratio 3:4','240 and 320'],['Mean of 7,11,13,17','12'],['Two-thirds of 96','64'],['0.04 kg in grams','40 g'],['09:50 plus 85 minutes','11:15'],['28 of 140: percent','20%'],['Increase 150 by 20%','180']]),S('Unfamiliar article','Ask your interviewer to choose an unfamiliar healthcare article. Summarise it, evaluate evidence and discuss implications.','What are the assumptions?|What additional information matters?'),S('Critical reasoning','An intervention improves patient satisfaction but does not demonstrate better clinical outcomes. Should the NHS continue funding it?','How should quality be measured?')]),
-E('Ethics, GMC & NHS revision','Recall essential principles quickly.',[['Core review','Four pillars, consent, capacity, confidentiality, safeguarding, equality and equity|GMC, candour, raising concerns, patient safety and professional responsibility|NHS values, structure, MDT and current challenges']], 'Complete eight rapid ethical/professional scenarios and three NHS questions.','Apply principles without overcomplicating answers.',[['Family information','A patient asks that information be withheld from family who believe they need it to provide support. What should happen?','When can information be shared?'],['GMC standards','What would you do if another student’s actions conflict with several professional standards?','How would you escalate?'],['NHS principles','How can the NHS maintain founding principles despite demand, financial constraints and technology?','Which trade-offs matter?']]),
-E('Final realistic mock','Demonstrate consistency across stations.',[['Mock circuit','Motivation, personal qualities, role-play, comprehension, numeracy, problem-solving, ethics and professionalism|Formal transitions, unfamiliar prompts and independent marking|Compare Days 13, 21, 28 and 33; identify recurring weaknesses']], 'Choose four unused stations from Days 13–14 plus these three. Complete full mock; review at end.','Demonstrate consistent performance, not a perfect score.',[['Motivation','What distinguishes wanting to study medicine from being prepared for a medical career?','What evidence do you have?'],role('Asking for help','A friend believes asking for help is a sign of weakness. Discuss their concerns.','Explain that you worry others may judge you.'),['Innovation ethics','A new treatment has potential benefits but uncertainty about long-term effectiveness. How should doctors discuss it?','How can shared decision-making help?']]),
-E('Targeted weakness elimination','Correct specific recurring problems.',[['Targeted review','Three weakest areas, recurring mistakes, weak examples, maths errors and unclear explanations|Answer structure, timing and delivery; no major new knowledge']], 'Complete targeted mock and reattempt weak stations with changed scenarios.','Correct mistakes without revising everything again.',[['Personal weakness','Reattempt your lowest-scoring personal, motivation or Leicester question with new follow-ups.','Ask for a specific example and reflection.'],['Knowledge weakness','Your interviewer selects a new scenario involving your weakest ethics, law, GMC or NHS topic.','Ask why, what if, and how you would escalate.'],['Skills weakness','Complete a new numeracy, comprehension, communication or role-play task based on your lowest score.','Compare with previous feedback.']]),
-E('Final consolidation','Light recall, logistics and rest.',[['Morning or early afternoon','Review motivation, Leicester, personal examples, ethical principles, GMC, NHS values and maths errors|Short confidence-building practice only'],['Later in the day','Check instructions, documents, clothing, belongings, transport or online setup|Finish early and get sufficient sleep']], 'Complete these three questions and finish studying early.','Arrive rested and ready to think clearly.',[['Ready for medical school','Why medicine, why Leicester, and why are you ready to begin medical school?','Give personal evidence.'],['Professional values','What does being a compassionate, trustworthy and competent doctor mean to you?','How would you develop these qualities?'],['Reflection','What have you learned about yourself throughout preparation and how will you apply it at medical school?','What will you continue improving?']])
-);
-// UI. The date controls calendar time only; browsing a chapter never implies completed work.
-const $=id=>document.getElementById(id);
-const START=Date.UTC(2026,11,2), DAY=86400000;
-const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-const pad=n=>String(n).padStart(2,'0');
-const dateFor=n=>new Date(START+(n-1)*DAY);
-const iso=d=>d.toISOString().slice(0,10);
-const format=(d,opts={day:'numeric',month:'short'})=>new Intl.DateTimeFormat('en-GB',{...opts,timeZone:'UTC'}).format(d);
-const todayUK=()=>{const parts=new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/London'}).formatToParts(new Date());const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));return `${v.year}-${v.month}-${v.day}`;};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const htmlList=arr=>`<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
-const sources={2:[['Leicester Medicine course','https://le.ac.uk/courses/medicine-mbchb/2027'],['Official interview guidance','https://le.ac.uk/medicine-interview']],4:[['GMC ethical guidance','https://www.gmc-uk.org/professional-standards'],['BMA ethics','https://www.bma.org.uk/advice-and-support/ethics']],5:[['Mental Capacity Act','https://www.legislation.gov.uk/ukpga/2005/9/contents'],['GMC professional standards','https://www.gmc-uk.org/professional-standards']],7:[['Good Medical Practice','https://www.gmc-uk.org/professional-standards/good-medical-practice-2024'],['Medical student guidance','https://www.gmc-uk.org/education/standards-guidance-and-curricula/guidance/student-professionalism-and-ftp/achieving-good-medical-practice']],8:[['NHS Constitution','https://www.gov.uk/government/publications/the-nhs-constitution-for-england/the-nhs-constitution-for-england']],9:[['BBC Health','https://www.bbc.co.uk/news/health'],['The King’s Fund','https://www.kingsfund.org.uk/'],['Health Foundation','https://www.health.org.uk/']],10:[['Leicester interview information','https://le.ac.uk/medicine-interview']],11:[['NICE','https://www.nice.org.uk/'],['Health Foundation','https://www.health.org.uk/']]};
-let plan=0,day=1,selectedDate='2026-12-02',moveToken=0,percentRAF=0,currentPercent=0,stationIndex=0;
-const rawElapsed=()=>Math.floor((Date.parse(selectedDate+'T00:00:00Z')-START)/DAY);
-const elapsed=()=>clamp(rawElapsed(),0,plan);
-const dateDay=()=>clamp(rawElapsed()+1,1,plan||35);
-function scrollTop(){window.scrollTo({top:0,behavior:'instant'});}
-function animatePercent(target){cancelAnimationFrame(percentRAF);const from=currentPercent;const start=performance.now();const tick=t=>{const fraction=reduced()?1:Math.min(1,(t-start)/650);currentPercent=from+(target-from)*(1-Math.pow(1-fraction,3));$('percent').textContent=`${Math.round(currentPercent)}%`;if(fraction<1)percentRAF=requestAnimationFrame(tick);};percentRAF=requestAnimationFrame(tick);}
-function updateProgress(){if(!plan)return;const pct=100*elapsed()/plan;const n=rawElapsed();$('plan-label').textContent=plan===14?'01 / THE INTENSIVE EDIT':'02 / THE MASTERY EDIT';$('progress-detail').textContent=n<0?'Your journey has not started':n>=plan?'Programme calendar has ended':`Selected date · Day ${dateDay()} of ${plan}`;$('elapsed-label').textContent=`${elapsed()} of ${plan} days elapsed`;$('progress-fill').style.width=`${pct}%`;$('progress').setAttribute('aria-valuenow',String(Math.round(pct)));animatePercent(pct);$('progress-end').textContent=format(dateFor(plan),{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();$('day-strip').innerHTML=Array.from({length:plan},(_,i)=>{const d=i+1;return `<button type="button" data-day="${d}" class="${d<=elapsed()?'elapsed ':''}${d===dateDay()&&n>=0&&n<plan?'date-day ':''}${d===day?'active':''}" ${d===day?'aria-current="step"':''} aria-label="Day ${d}, ${esc(format(dateFor(d)))}: ${esc(days[i].title)}" title="${esc(days[i].title)}"><span>${pad(d)}</span><small>${format(dateFor(d),{day:'numeric'})}</small></button>`;}).join('');const strip=$('day-strip'),active=strip.querySelector('.active');if(active)strip.scrollLeft=Math.max(0,active.offsetLeft-strip.offsetLeft-strip.clientWidth/2+active.clientWidth/2);}
-function sourceLinks(n){const links=sources[n]||sources[({15:4,16:5,17:11,18:11,19:11,20:11,23:7,29:2,32:7})[n]];return links?`<div class="task"><span class="eyebrow">FURTHER READING</span>${links.map(([t,u])=>`<p><a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a></p>`).join('')}</div>`:'';}
-const dailyExtras=['Mental arithmetic baseline','Percentages','Unfamiliar reading passage','Fractions and decimals','Ratios and proportions','Summarise an article aloud','Unit conversions','Graphs and tables','Mixed mental arithmetic','Dedicated mixed session','Research comprehension','Timed mixed questions','Mock numeracy and comprehension','Review previous errors'];
-function renderChapter(){const d=days[day-1],isMock=[13,14,21,28,33].includes(day);$('chapter-count').textContent=`Chapter ${pad(day)} / ${plan}`;$('nav-label').textContent=`${pad(day)} of ${plan}`;$('prev').disabled=day===1;$('quick-prev').disabled=day===1;$('quick-next').disabled=day===plan;$('next').textContent=day===plan?'Return to programmes ↗':'Next day ↓';const light=day===14||day===35;const practice=d.stations.map((s,i)=>`<button class="station-card" data-station="${i}"><span class="station-no">${pad(i+1)}</span><span><strong>${esc(s.title)}</strong><small>${s.math?'Numeracy':s.passage?'Comprehension':s.actor?'Role-play / practical':s.table?'Data / judgement':'MMI question'} · timed practice</small></span><span class="station-arrow" aria-hidden="true">↗</span></button>`).join('');$('chapter').innerHTML=`<div class="chapter-hero"><div class="hero-copy"><span class="eyebrow">THE PREPARATION EDIT / CHAPTER ${pad(day)} / ${esc(format(dateFor(day),{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</span><h1 tabindex="-1" id="chapter-title">${esc(d.title)}<em>.</em></h1><p>${esc(d.desc)}</p><div class="hero-meta"><span class="chip">${light?'LIGHT REVIEW':isMock?'MOCK DAY':'KNOWLEDGE + APPLICATION'}</span><span class="chip">${day<=14?'SHARED FOUNDATION':day<=21?'ADVANCED KNOWLEDGE':day<=28?'ADVANCED PERFORMANCE':'FINAL MASTERY'}</span><span class="chip">${light?'Rest and preparation':'Approx. 2–2.5 hours · flexible'}</span></div></div><span class="chapter-number" aria-hidden="true">${pad(day)}</span></div><div class="chapter-body"><section><div class="section-head"><h2>What to know.</h2><span>${d.topics.length} sections</span></div><div class="knowledge-list">${d.topics.map((t,i)=>`<details class="topic" ${i===0?'open':''}><summary>${esc(t.name)}</summary>${htmlList(t.items)}</details>`).join('')}</div><div class="task"><span class="eyebrow">YOUR DAILY APPLICATION</span><h3>The practice edit.</h3><p>${esc(d.task)}</p><p><strong>Daily skill:</strong> ${esc(dailyExtras[day-1]||'10–15 minutes of mixed numeracy or comprehension; review earlier mistakes.')}</p>${day===1?'<p><strong>Admin:</strong> Check interview invitation, document submission and consent-form deadlines now.</p>':''}</div><div class="task"><span class="eyebrow">END-OF-DAY OBJECTIVE</span><h3>What success looks like.</h3><p>${esc(d.goal)}</p></div>${sourceLinks(day)}</section><section><div class="section-head"><h2>${isMock?'The mock collection.':'Time to practise.'}</h2><span>${d.stations.length} stations</span></div><p class="muted" style="margin-bottom:13px">${day===13?'Ask your partner to select seven stations without telling you in advance.':day===14?'Choose just three to five stations. Keep the day light.':isMock?'Choose four unused stations from Days 13–14 and include the three below.':'Three timed stations with a friend or family member.'} Original Leicester-style practice, not verified real interview questions.</p><div class="practice-list">${practice}</div><div class="task"><span class="eyebrow">INTERVIEWER NOTES</span><h3>Feedback, not scripts.</h3><p>Score relevance, understanding, reasoning, communication, reflection/judgement and follow-ups from 1–5 where applicable. Use accuracy for numeracy. Note one strength and one specific improvement; nothing is saved.</p></div></section></div>`;updateProgress();}
-function goDay(n,animate=true,focus=false){if(!plan)return;const next=clamp(n,1,plan);const previous=day;const token=++moveToken;const chapter=$('chapter');const forward=next>=previous;const finish=()=>{if(token!==moveToken)return;day=next;chapter.className='chapter';renderChapter();if(animate&&!reduced())chapter.classList.add(forward?'enter-up':'enter-down');scrollTop();if(focus)$('chapter-title').focus({preventScroll:true});};if(animate&&next!==previous&&!reduced()){chapter.className='chapter '+(forward?'exit-up':'exit-down');setTimeout(finish,190);}else finish();}
-function openPlan(n){currentPercent=0;plan=n;day=dateDay();$('home').hidden=true;$('journey').hidden=false;$('calendar-button').hidden=false;$('edition').hidden=true;goDay(day,true,true);}
-function showHome(){++moveToken;plan=0;$('journey').hidden=true;$('home').hidden=false;$('calendar-button').hidden=true;$('edition').hidden=false;scrollTop();$('home-button').focus({preventScroll:true});}
-function selectDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v+'T00:00:00Z')))return;selectedDate=v;$('date').value=v;updateHomeProgress();if(plan){updateProgress();goDay(dateDay());}}
-function calendar(){const grid=$('calendar-grid');grid.innerHTML=Array.from({length:plan},(_,i)=>{const n=i+1;return `<button class="calendar-tile ${n===day?'active ':''}${n===dateDay()&&rawElapsed()>=0&&rawElapsed()<plan?'date-day':''}" data-calendar-day="${n}" aria-label="Day ${n}: ${esc(days[i].title)}" title="${esc(days[i].title)}"><strong>${pad(n)}</strong><small>${esc(format(dateFor(n)))}</small><span class="door-title">${esc(days[i].title)}</span></button>`;}).join('');$('calendar-dialog').showModal();}
-const diagram=`<svg viewBox="0 0 320 240" role="img" aria-label="Diagram with a square, roof triangle, central circle with a cross, side circle and triangle, upper right square and lower cross" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#393139" stroke-width="2.5"><rect x="115" y="80" width="90" height="90"/><path d="M115 80L160 25L205 80Z"/><circle cx="160" cy="125" r="25"/><path d="M135 125H185M160 100V150"/><circle cx="60" cy="125" r="20"/><path d="M250 105L275 150L225 150Z"/><rect x="245" y="25" width="30" height="30"/><path d="M160 170V215M130 195H190"/></g></svg>`;
-function showStation(i){stationIndex=i;const s=days[day-1].stations[i];if(!s)return;resetTimer();$('station-label').textContent=`DAY ${pad(day)} / STATION ${pad(i+1)} OF ${days[day-1].stations.length}`;$('station-title').textContent=s.title;$('station-content').innerHTML=`<p class="question-main">${esc(s.question)}</p><div class="station-material">${s.math?`<ol>${s.math.map(x=>`<li>${esc(x[0])}</li>`).join('')}</ol>`:''}${s.passage?`<blockquote>${esc(s.passage)}</blockquote>`:''}${s.table?`<table><thead><tr>${s.table[0].map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${s.table.slice(1).map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}${s.drawing?diagram+'<p class="muted">Candidate only — keep this diagram hidden from the interviewer.</p>':''}</div>`;$('station-extras').innerHTML=`${s.follow.length?`<details class="topic"><summary>Interviewer follow-up questions</summary>${htmlList(s.follow)}</details>`:''}${s.actor?`<details class="topic"><summary>Actor instructions — interviewer only</summary>${htmlList([s.actor])}</details>`:''}${s.math||s.answer?`<details class="topic"><summary>Reveal answer key</summary>${htmlList(s.math?s.math.map((x,j)=>`${j+1}. ${x[1]}`):[s.answer])}</details>`:''}`;$('station-prev').disabled=i===0;$('station-next').disabled=i===days[day-1].stations.length-1;if(!$('station-dialog').open)$('station-dialog').showModal();$('station-dialog').scrollTop=0;}
-// Timer uses an absolute deadline so background tabs do not slow it down.
-let clock={phase:'ready',remaining:60,total:60,deadline:0,running:false,interval:null,answer:300};
-function clearClock(){clearInterval(clock.interval);clock.interval=null;clock.running=false;}
-function resetTimer(){clearClock();clock={phase:'ready',remaining:60,total:60,deadline:0,running:false,interval:null,answer:Number($('answer-time').value)};paintClock();}
-function paintClock(){const sec=Math.max(0,Math.ceil(clock.remaining));$('timer-display').textContent=`${pad(Math.floor(sec/60))}:${pad(sec%60)}`;$('timer-fill').style.width=`${Math.max(0,100*clock.remaining/clock.total)}%`;$('timer-phase').textContent=clock.phase==='ready'?'READY · PRACTICE TIMER':clock.phase==='read'?'READING / PREPARING':clock.phase==='answer'?'ANSWERING':'STATION COMPLETE';$('timer-start').textContent=clock.running?'Pause':clock.phase==='done'?'Restart':clock.phase==='ready'?'Start':'Resume';$('answer-time').disabled=clock.phase!=='ready'&&clock.phase!=='done';$('timer-status').textContent=clock.phase==='ready'?`1 minute reading, then ${clock.answer/60} minutes answering.`:clock.phase==='done'?'Time is up. Discuss feedback.':!clock.running?'Paused.':clock.phase==='read'?'Read and prepare your response.':sec<=30?'30 seconds or less remaining.':'Answer the question and follow-ups.';}
-function tick(){if(!clock.running)return;const now=Date.now();clock.remaining=Math.max(0,(clock.deadline-now)/1000);if(clock.remaining<=0&&clock.phase==='read'){const previousDeadline=clock.deadline;clock.phase='answer';clock.total=clock.answer;clock.deadline=previousDeadline+clock.answer*1000;clock.remaining=Math.max(0,(clock.deadline-now)/1000);}if(clock.remaining<=0&&clock.phase==='answer'){clearClock();clock.phase='done';}paintClock();}
-function toggleTimer(){if(clock.running){tick();clearClock();paintClock();return;}if(clock.phase==='ready'||clock.phase==='done'){resetTimer();clock.phase='read';}clock.running=true;clock.deadline=Date.now()+clock.remaining*1000;clock.interval=setInterval(tick,150);paintClock();}
-$('home-button').addEventListener('click',showHome);$('change-plan').addEventListener('click',showHome);$('today').addEventListener('click',()=>selectDate(todayUK()));$('date').addEventListener('change',e=>selectDate(e.target.value));$('jump-date').addEventListener('click',()=>goDay(dateDay(),true,true));$('calendar-button').addEventListener('click',calendar);$('prev').addEventListener('click',()=>goDay(day-1,true,true));$('next').addEventListener('click',()=>day===plan?showHome():goDay(day+1,true,true));$('timer-start').addEventListener('click',toggleTimer);$('timer-reset').addEventListener('click',resetTimer);$('answer-time').addEventListener('change',resetTimer);$('station-prev').addEventListener('click',()=>showStation(stationIndex-1));$('station-next').addEventListener('click',()=>showStation(stationIndex+1));$('station-dialog').addEventListener('close',resetTimer);
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.plan)openPlan(Number(b.dataset.plan));if(b.dataset.day)goDay(Number(b.dataset.day),true,true);if(b.dataset.calendarDay){$('calendar-dialog').close();goDay(Number(b.dataset.calendarDay),true,true);}if(b.dataset.station!==undefined)showStation(Number(b.dataset.station));if(b.dataset.close)$(b.dataset.close).close();});
-for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-// Start at the specified Day 1. The Today shortcut uses the current UK calendar date.
-$('date').value=selectedDate;
-function updateHomeProgress(){for(const n of [14,35]){const pct=100*clamp(rawElapsed(),0,n)/n;$('mini'+n).style.width=pct+'%';$('mini-label'+n).textContent=Math.round(pct)+'% elapsed';}}
-updateHomeProgress();
-$('quick-prev').addEventListener('click',()=>goDay(day-1,true,true));$('quick-next').addEventListener('click',()=>goDay(day+1,true,true));
+/* Personal text and release mode are configured in content.js. */
+const CONTENT=window.STAR_CALENDAR_CONTENT||{showDateTester:true,duas:{},specialDates:{},openingLetter:'',finalLetter:''};
+const YEAR=2027, FIRST_STAR=4, LAST_STAR=364, STAR_COUNT=LAST_STAR-FIRST_STAR+1;
+const SKY_TITLE="May Allah write us together forever just as he wrote the stars together";
+const PLACEHOLDER='Dua coming soon, inshaAllah';
+let simulatedDate=null,gateVerified=0,gatePassed=false,openingInProgress=false,openingToken=0,lastCalendarKey='';
+const $ = id => document.getElementById(id);
+const root = $('experience'), sky = $('sky'), world = $('world'), starLayer = $('stars'), moon = $('moon');
+const dialog = $('reveal'), byDay = new Map();
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const dates=n=>new Date(YEAR,0,n,12);
+const formatDate=n=>dates(n).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+const dateKey=n=>{const d=dates(n);return [YEAR,String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const effectiveDate=()=>simulatedDate||new Date();
+const ordinalDay=()=>{const now=effectiveDate();return Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(YEAR,0,1))/86400000)+1;};
+const availableDay=()=>Math.max(0,Math.min(365,ordinalDay()));
+const pastDay=()=>Math.max(0,Math.min(365,ordinalDay()-1));
+const currentDay=()=>Math.max(FIRST_STAR,availableDay());
+const effectiveKey=()=>{const d=effectiveDate();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+const needsGate=()=>ordinalDay()<5&&!gatePassed;
+function dayContent(day){
+ const d=CONTENT.duas?.[dateKey(day)]||{},special=CONTENT.specialDates?.[dateKey(day)]||{};
+ return {dua:typeof d==='string'?d:d.dua,arabic:d.arabic,translation:d.translation,note:d.note,specialTitle:special.title,specialMessage:special.message};
+}
+const seeded = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15,1|seed); t = t + Math.imul(t ^ t >>> 7,61|t)^t; return ((t ^ t >>> 14)>>>0)/4294967296; };
+const rand = seeded(27012027);
+const positions = [];
+let selected=0,animTimer=0,lastFocus=null,highlighted=0,celebrating=false,finaleTimer=0;
+
+function buildStars(){
+ const fragment=document.createDocumentFragment();
+ for(let day=FIRST_STAR;day<=LAST_STAR;day++){
+  const el=document.createElement('button'); el.type='button';el.className='star celestial';
+  el.dataset.day=day;el.setAttribute('aria-label',formatDate(day)+' 2027 — star');
+  const sparkle=document.createElement('span');sparkle.className='spark';sparkle.setAttribute('aria-hidden','true');el.append(sparkle);
+  const big=rand()<.10, size=big?2.5+rand()*1.6:1.0+rand()*1.75;
+  if(big)el.classList.add('bright');
+  el.style.setProperty('--size',size.toFixed(2)+'px');
+  el.style.setProperty('--colour',['#f9ecd3','#e7efff','#d2dcff','#fff6e1'][Math.floor(rand()*4)]);
+  el.style.setProperty('--alpha',(.56+rand()*.44).toFixed(2));
+  el.style.setProperty('--duration',(2+rand()*5).toFixed(2)+'s');
+  el.style.setProperty('--delay',(-rand()*7).toFixed(2)+'s');
+  el.style.setProperty('--enter-delay',(rand()*1.6).toFixed(2)+'s');
+  byDay.set(day,el);fragment.append(el);
+ }
+ starLayer.append(fragment);byDay.set(365,moon);
+}
+function placeStars(){
+ sky.style.top="";const intro=$("intro");if(intro.offsetHeight>0){const minTop=intro.offsetTop+intro.offsetHeight+12;if(minTop>sky.offsetTop)sky.style.top=minTop+"px";}
+ const w=sky.clientWidth,h=sky.clientHeight;
+ if(!w||!h)return;
+ const moonSize=Math.min(235,Math.max(100,Math.min(w*.32,h*.43)));
+ sky.style.setProperty('--moon-size',moonSize+'px');
+ const hit=Math.max(12,Math.min(36,Math.sqrt(w*h/STAR_COUNT)*.89));
+ sky.style.setProperty('--hit',hit+'px');
+ // A seeded jittered grid ensures all days are unique and remain outside the moon.
+ const r=seeded(9182027), cols=Math.ceil(Math.sqrt(STAR_COUNT*w/h)*1.11), rows=Math.ceil(STAR_COUNT*1.35/cols);
+ let pool=[];
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  const px=10+(x+.15+r()*.7)*(w-20)/cols,py=5+(y+.15+r()*.7)*(h-10)/rows;
+  if(Math.hypot(px-w*.5,py-h*.46)>moonSize*.5+hit*.65)pool.push({x:px,y:py});
+ }
+ // Densify if a narrow screen has a large moon relative to the starfield.
+ if(pool.length<STAR_COUNT){
+  pool=[];const cols2=cols+4,rows2=rows+5;
+  for(let y=0;y<rows2;y++)for(let x=0;x<cols2;x++){
+   const px=8+(x+.12+r()*.76)*(w-16)/cols2,py=4+(y+.12+r()*.76)*(h-8)/rows2;
+   if(Math.hypot(px-w*.5,py-h*.46)>moonSize*.5+hit*.4)pool.push({x:px,y:py});
+  }
+ }
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+ // As an extreme-size fallback, arrange points around the lunar disc.
+ while(pool.length<STAR_COUNT){const angle=r()*Math.PI*2, radius=moonSize*.5+10+r()*Math.max(w,h)*.44;const x=Math.max(5,Math.min(w-5,w*.5+Math.cos(angle)*radius)),y=Math.max(5,Math.min(h-5,h*.46+Math.sin(angle)*radius));pool.push({x,y});}
+ positions.length=0;
+ for(let day=FIRST_STAR;day<=LAST_STAR;day++){
+  const p=pool[day-FIRST_STAR];positions[day]=p;
+  const el=byDay.get(day);el.style.left=p.x+'px';el.style.top=p.y+'px';
+ }
+ positions[365]={x:w*.5,y:h*.46};
+ if(selected)applyZoom(selected);
+}
+function refreshToday(){
+ const now=currentDay(),available=availableDay(),past=pastDay(),ord=ordinalDay();
+ if(highlighted)byDay.get(highlighted).classList.remove('today');
+ highlighted=ord>=FIRST_STAR&&ord<=365?now:0;
+ if(highlighted)byDay.get(highlighted).classList.add('today');
+ $('todayLabel').textContent=(ord>365?'Final moon':"Today’s dua")+' · '+formatDate(now);
+ $('todayButton').disabled=available<FIRST_STAR;
+ for(const [day,el] of byDay){
+  const locked=day>available;el.disabled=locked;el.setAttribute('aria-disabled',String(locked));
+  el.classList.toggle('opened',day<=past||(ord===4&&gatePassed&&day<=4));
+  if(day===highlighted)el.setAttribute('aria-current','date');else el.removeAttribute('aria-current');
+ }
+ updateProgress();drawMoonPhase();
+}
+function updateProgress(){
+ const available=availableDay(),past=pastDay();
+ $('progressLabel').textContent=available+' of 365 days unlocked';
+ $('memorySummary').textContent=past===0?'Previous days will appear here.':past+' previous '+(past===1?'day':'days')+' available';
+ $('memoryFill').style.width=(past/365*100)+'%';
+ $('memoryFill').parentElement.setAttribute('aria-valuenow',String(past));
+}
+function applyZoom(day){
+ const p=positions[day];if(!p)return;
+ const scale=day===365?1.18:Math.max(4.2,Math.min(8,sky.clientWidth/112));
+ const tx=sky.clientWidth*.5-p.x*scale;
+ const targetY=root.clientHeight*(day===365?.31:.34)-sky.offsetTop;
+ const ty=targetY-p.y*scale;
+ world.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')';
+}
+function setInert(value){$('controls').inert=value;world.inert=value;}
+function showText(id,value){
+ const el=$(id);el.textContent=typeof value==='string'?value:'';el.hidden=!el.textContent;
+}
+const memory=$('memory'),finale=$('finale');
+function renderMemory(){
+ const list=$('memoryList');list.replaceChildren();updateProgress();
+ if(ordinalDay()>=4&&!needsGate()){
+  const button=document.createElement('button');button.type='button';button.className='memory-entry';button.dataset.openingLetter='true';
+  const icon=document.createElement('span');icon.className='memory-star';icon.textContent='✧';icon.setAttribute('aria-hidden','true');
+  const wrap=document.createElement('span'),date=document.createElement('strong'),text=document.createElement('small');
+  date.textContent='1–4 January · Opening letter';text.textContent=CONTENT.openingLetter||'Your opening letter is coming soon, inshaAllah.';
+  wrap.append(date,text);button.append(icon,wrap);list.append(button);
+ }
+ if(!pastDay()){const empty=document.createElement('p');empty.className='memory-empty';empty.textContent='Previous days appear as the year unfolds.';list.append(empty);return;}
+ for(let day=FIRST_STAR;day<=pastDay();day++){
+  const button=document.createElement('button');button.type='button';button.className='memory-entry';button.dataset.day=day;
+  const icon=document.createElement('span');icon.className='memory-star';icon.textContent=day===365?'☾':'✦';icon.setAttribute('aria-hidden','true');
+  const wrap=document.createElement('span'),date=document.createElement('strong'),text=document.createElement('small');
+  date.textContent=formatDate(day)+(day===365?' · The moon':'');const c=dayContent(day);
+  text.textContent=day===365?(CONTENT.finalLetter||'Final letter coming soon, inshaAllah'):(c.dua||PLACEHOLDER);
+  wrap.append(date,text);button.append(icon,wrap);list.append(button);
+ }
+}
+function openMemory(){
+ if(selected||celebrating||needsGate()||openingInProgress)return;
+ stopEffects();renderMemory();setInert(true);memory.hidden=false;$('closeMemory').focus({preventScroll:true});
+}
+function closeMemory(restore=true){
+ memory.hidden=true;setInert(false);
+ if(restore)$('memoryButton').focus({preventScroll:true});
+}
+function startFinale(){
+ clearTimeout(animTimer);if(selected)byDay.get(selected).classList.remove('selected');
+ selected=0;dialog.classList.remove('ready');dialog.hidden=true;root.classList.remove('zoomed');world.style.transform='';
+ celebrating=true;stopEffects();root.classList.add('celebrating');setInert(true);finale.hidden=false;$('skipFinale').focus({preventScroll:true});
+ if(reduced.matches){finaleTimer=setTimeout(finishFinale,600);return;}
+ playFireworks(true);finaleTimer=setTimeout(finishFinale,4350);
+}
+function finishFinale(){
+ if(!celebrating)return;
+ clearTimeout(finaleTimer);celebrating=false;root.classList.remove('celebrating');finale.hidden=true;
+ stopFireworks();showDay(365);
+}
+function openDay(day){
+ if(!byDay.has(day)||day>availableDay()||celebrating||needsGate()||openingInProgress)return;
+ clearTimeout(animTimer);
+ if(!memory.hidden){closeMemory(false);lastFocus=$('memoryButton');}
+ else if(!selected)lastFocus=document.activeElement;
+ if(day===365){startFinale();return;}
+ showDay(day);
+}
+function showDay(day){
+ if(selected)byDay.get(selected).classList.remove('selected');
+ selected=day;byDay.get(day).classList.add('selected');
+ dialog.classList.remove('ready');dialog.hidden=true;
+ root.classList.add('zoomed');setInert(true);applyZoom(day);
+ playFlight();
+ const c=dayContent(day);
+ $('duaDate').textContent=formatDate(day)+' 2027 · Day '+day+' of 365';
+ $('duaText').textContent=day===365?(CONTENT.finalLetter?'The final day':'Final letter coming soon, inshaAllah'):(c.dua||PLACEHOLDER);
+ showText('specialTitle',c.specialTitle);showText('specialMessage',c.specialMessage);
+ showText('arabicDua',c.arabic);showText('translation',c.translation);
+ showText('personalNote',day===365?(CONTENT.finalLetter||c.note):c.note);
+ $('prevDay').disabled=day<=FIRST_STAR;
+ $('nextDay').disabled=day>=365||day>=availableDay();
+ animTimer=setTimeout(()=>{if(selected!==day)return;dialog.hidden=false;requestAnimationFrame(()=>{if(selected!==day)return;dialog.classList.add('ready');$('back').focus({preventScroll:true});});},reduced.matches?0:1050);
+}
+function closeDay(){
+ if(!selected&&!celebrating)return;
+ clearTimeout(animTimer);clearTimeout(finaleTimer);
+ if(celebrating){celebrating=false;root.classList.remove('celebrating');finale.hidden=true;stopFireworks();}
+ dialog.classList.remove('ready');dialog.hidden=true;
+ if(selected)byDay.get(selected).classList.remove('selected');selected=0;
+ root.classList.remove('zoomed');world.style.transform='';stopEffects();setInert(false);
+ if(lastFocus instanceof HTMLElement)lastFocus.focus({preventScroll:true});
+}
+world.addEventListener('click',e=>{const target=e.target.closest('[data-day]');if(target)openDay(Number(target.dataset.day));});
+$('todayButton').addEventListener('click',()=>openDay(currentDay()));
+$('memoryButton').addEventListener('click',openMemory);
+$('closeMemory').addEventListener('click',()=>closeMemory());
+memory.addEventListener('click',e=>{if(e.target===memory)closeMemory();else if(e.target.closest('[data-opening-letter]')){closeMemory(false);showOpeningLetter(false);}else{const button=e.target.closest('[data-day]');if(button)openDay(Number(button.dataset.day));}});
+$('skipFinale').addEventListener('click',finishFinale);
+$('back').addEventListener('click',closeDay);
+$('prevDay').addEventListener('click',()=>openDay(selected-1));
+$('nextDay').addEventListener('click',()=>openDay(selected+1));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(!$('openingLetter').hidden&&!openingInProgress)closeOpeningLetter();else if(!memory.hidden)closeMemory();else closeDay();}
+ if(e.key!=='Tab')return;
+ const region=!$('openingLetter').hidden?$('openingLetter'):!memory.hidden?memory:celebrating?finale:selected&&!dialog.hidden?dialog:null;
+ if(!region)return;
+ const focusables=[...region.querySelectorAll('button:not([disabled])')];const first=focusables[0],last=focusables.at(-1);
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkCalendarDate()});
+setInterval(checkCalendarDate,30000);
+
+// Procedural moon texture: soft maria, crater rims and fine lunar grain.
+// The image is self-contained; no remote assets or extra decorative stars.
+function hash(x,y){let n=Math.imul(x,374761393)+Math.imul(y,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;}
+function smooth(t){return t*t*(3-2*t)}
+function noise(x,y){
+ const ix=Math.floor(x),iy=Math.floor(y),fx=smooth(x-ix),fy=smooth(y-iy);
+ const a=hash(ix,iy),b=hash(ix+1,iy),c=hash(ix,iy+1),d=hash(ix+1,iy+1);
+ return (a+(b-a)*fx)*(1-fy)+(c+(d-c)*fx)*fy;
+}
+function fbm(x,y){let sum=0,amp=.55;for(let i=0;i<5;i++){sum+=noise(x,y)*amp;x=x*2.11+19;y=y*2.04+37;amp*=.47;}return sum;}
+function drawMoon(){
+ const canvas=$('moonTexture'),ctx=canvas.getContext('2d'),n=canvas.width,r=seeded(413);
+ const img=ctx.createImageData(n,n),craters=[];
+ for(let i=0;i<65;i++){const x=r()*1.7-.85,y=r()*1.7-.85;if(x*x+y*y<.88)craters.push([x,y,.012+Math.pow(r(),2.8)*.115,.09+r()*.16]);}
+ const maria=[[-.37,-.25,.48,.34,.24],[.28,-.32,.30,.30,.20],[.38,.2,.25,.36,.17],[-.16,.06,.26,.23,.15]];
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const nx=(x-n/2)/(n/2),ny=(y-n/2)/(n/2),rr=nx*nx+ny*ny,k=(y*n+x)*4;
+  if(rr>1){img.data[k+3]=0;continue}
+  const v=fbm(nx*6+12,ny*6+23),fine=hash(x,y);
+  let shade=.81+(v-.5)*.28+(fine-.5)*.075;
+  for(const [cx,cy,sx,sy,strength] of maria){const d=((nx-cx)/sx)**2+((ny-cy)/sy)**2;shade-=Math.exp(-d*1.4)*strength*(.65+.75*noise(nx*10+9,ny*10+3));}
+  for(const [cx,cy,rad,strength] of craters){
+   const dx=nx-cx,dy=ny-cy;if(Math.abs(dx)>rad*1.3||Math.abs(dy)>rad*1.3)continue;
+   const t=Math.hypot(dx,dy)/rad;
+   if(t<.8)shade-=strength*.24;
+   const rim=Math.exp(-Math.pow((t-.94)/.13,2));shade+=rim*strength*(.35+.45*(dx-dy)/rad);
+  }
+  shade+=.105*Math.sqrt(1-rr)-.055*nx-.035*ny;
+  shade-=Math.pow(rr,6)*.09;
+  const light=Math.min(1,Math.max(.36,shade));
+  img.data[k]=Math.min(255,light*255+17);img.data[k+1]=Math.min(255,light*247+12);img.data[k+2]=Math.min(255,light*235+8);img.data[k+3]=255;
+ }
+ ctx.putImageData(img,0,0);
+}
+// Mean astronomical lunar cycle; updates with the visitor's current date.
+// Earthshine leaves the dedication legible even near the new moon.
+let phaseDate='';
+function drawMoonPhase(){
+ const now=effectiveDate(),key=effectiveKey();if(phaseDate===key)return;phaseDate=key;
+ const synodic=29.530588853,reference=Date.UTC(2000,0,6,18,14);
+ const phase=((now.getTime()-reference)/86400000%synodic+synodic)%synodic/synodic,angle=phase*Math.PI*2;
+ const sx=Math.sin(angle),sz=-Math.cos(angle),c=$('moonPhase'),ctx=c.getContext('2d'),n=c.width,img=ctx.createImageData(n,n);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const nx=(x-n/2)/(n/2),ny=(y-n/2)/(n/2),rr=nx*nx+ny*ny,k=(y*n+x)*4;
+  if(rr>1)continue;
+  const dot=nx*sx+Math.sqrt(1-rr)*sz,lit=Math.max(0,Math.min(1,(dot+.03)/.14));
+  img.data[k]=12;img.data[k+1]=17;img.data[k+2]=42;img.data[k+3]=Math.round(205*(1-lit));
+ }
+ ctx.putImageData(img,0,0);moon.classList.toggle('dark-phase',sz<.18);
+}
+function drawClouds(){
+ const c=$('clouds'),w=360,h=Math.max(150,Math.min(450,Math.round(w*root.clientHeight/root.clientWidth)));c.width=w;c.height=h;
+ const ctx=c.getContext('2d'),im=ctx.createImageData(w,h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const u=x/w,v=y/h,k=(y*w+x)*4;
+  const n=fbm(u*6+10,v*5+20), cloud=Math.max(0,n-.36);
+  const band=Math.exp(-Math.pow((v-(.78-.53*u+.10*Math.sin(u*5)))/.31,2));
+  const den=cloud*band;
+  const grain=hash(x+40,y+90);
+  im.data[k]=Math.round(52+48*u+25*grain);im.data[k+1]=Math.round(62+15*(1-u)+12*grain);im.data[k+2]=Math.round(114+29*grain);im.data[k+3]=Math.min(125,Math.round(den*350));
+ }
+ ctx.putImageData(im,0,0);
+}
+
+// Opening fireworks and the final day's golden-sky celebration.
+const fw=$('fireworks'),fc=fw.getContext('2d');let fireToken=0;
+function stopFireworks(){fireToken++;fc.clearRect(0,0,fw.width,fw.height);}
+function playFireworks(isFinale=false,isOpening=false){
+ if(reduced.matches)return;
+ const token=++fireToken,r=seeded(20271231),bursts=[
+  {x:.17,y:.28,at:380,color:[244,193,141]},
+  {x:.84,y:.68,at:730,color:[198,174,244]},
+  {x:.79,y:.16,at:1120,color:[255,206,183]},
+  {x:.10,y:.69,at:1490,color:[177,208,255]},
+  {x:.94,y:.36,at:1860,color:[255,176,205]},
+  {x:.35,y:.78,at:2250,color:[248,224,172]},
+  {x:.28,y:.10,at:2640,color:[212,188,255]},
+  {x:.67,y:.85,at:3020,color:[255,186,192]},
+  {x:.13,y:.44,at:3420,color:[242,214,162]},
+  {x:.84,y:.22,at:3820,color:[183,211,255]},
+  {x:.82,y:.77,at:4250,color:[255,221,167]}
+ ];
+ if(isOpening){
+  // More than twice the ordinary eleven, spread across the whole sky.
+  for(let i=0;i<13;i++)bursts.push({x:.13+r()*.74,y:.16+r()*.64,at:480+i*325,color:[[255,207,150],[255,176,213],[207,181,255],[186,221,255]][i%4]});
+  bursts.sort((a,b)=>a.at-b.at);
+ }
+ for(const b of bursts){
+  if(isFinale){b.at=Math.round(b.at*.55)+350;b.color=[255,203+Math.floor(r()*39),131+Math.floor(r()*57)];}
+  b.particles=Array.from({length:isOpening?96:isFinale?90:66},(_,i)=>({a:i/(isOpening?96:isFinale?90:66)*Math.PI*2+r()*.1,s:.56+r()*.44,life:.72+r()*.28}));
+ }
+ const start=performance.now(),duration=isFinale?1650:2000;
+ function frame(now){
+  if(token!==fireToken)return;
+  const w=sky.clientWidth,h=sky.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+  if(fw.width!==Math.round(w*dpr)||fw.height!==Math.round(h*dpr)){fw.width=Math.round(w*dpr);fw.height=Math.round(h*dpr);}
+  fc.setTransform(dpr,0,0,dpr,0,0);fc.clearRect(0,0,w,h);const elapsed=now-start;
+  for(const b of bursts){
+   const t=(elapsed-b.at)/duration;if(t<0||t>1)continue;
+   const radius=Math.min(w,h)*(isOpening?.33:isFinale?.30:.265)*(1-Math.exp(-t*3.7));
+   for(const p of b.particles){const alpha=Math.max(0,(1-t/p.life))*.85;if(!alpha)continue;
+    const x=b.x*w+Math.cos(p.a)*radius*p.s,y=b.y*h+Math.sin(p.a)*radius*p.s+t*t*32;
+    const [red,green,blue]=b.color;fc.strokeStyle='rgba('+red+','+green+','+blue+','+alpha+')';fc.lineWidth=1;fc.beginPath();fc.moveTo(x,y);fc.lineTo(x-Math.cos(p.a)*8*(1-t),y-Math.sin(p.a)*8*(1-t));fc.stroke();
+   }
+  }
+  if(elapsed<bursts.at(-1).at+duration+100)requestAnimationFrame(frame);else fc.clearRect(0,0,w,h);
+ }
+ requestAnimationFrame(frame);
+}
+// Delicate intermittent shooting stars, and a separate zoom-flight effect.
+const fx=$('effects'),ec=fx.getContext('2d');let effectToken=0;
+function fitEffects(){const w=root.clientWidth,h=root.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(fx.width!==Math.round(w*dpr)||fx.height!==Math.round(h*dpr)){fx.width=Math.round(w*dpr);fx.height=Math.round(h*dpr);}ec.setTransform(dpr,0,0,dpr,0,0);return {w,h};}
+function stopEffects(){effectToken++;ec.clearRect(0,0,fx.width,fx.height);}
+function playFlight(){
+ if(reduced.matches)return;
+ const token=++effectToken,r=seeded(130+selected),stars=Array.from({length:92},()=>({angle:r()*Math.PI*2,d:r()*.88+.06,speed:r()*.9+.5,alpha:r()*.58+.18})),start=performance.now();
+ function frame(now){
+  if(token!==effectToken)return;const {w,h}=fitEffects(),t=Math.min(1,(now-start)/1040);ec.clearRect(0,0,w,h);
+  const strength=Math.sin(Math.PI*t),cx=w*.5,cy=h*.34,extent=Math.hypot(w,h)*.75;
+  for(const p of stars){
+   const dist=p.d*extent*(.5+2*t*t*p.speed),len=(2+strength*(15+30*p.speed))*Math.min(1,dist/100),dx=Math.cos(p.angle),dy=Math.sin(p.angle),x=cx+dx*dist,y=cy+dy*dist;
+   ec.beginPath();ec.moveTo(x,y);ec.lineTo(x-dx*len,y-dy*len);ec.strokeStyle='rgba(242,226,255,'+(p.alpha*strength)+')';ec.lineWidth=1;ec.stroke();
+  }
+  if(t<1)requestAnimationFrame(frame);else ec.clearRect(0,0,w,h);
+ }
+ requestAnimationFrame(frame);
+}
+function shootStar(){
+ if(selected||celebrating||!memory.hidden||needsGate()||openingInProgress||!$('openingLetter').hidden||document.hidden||reduced.matches)return;
+ const token=++effectToken,start=performance.now(),dir=Math.random()>.5?1:-1,y0=.20+Math.random()*.38;
+ function frame(now){
+  if(token!==effectToken)return;const {w,h}=fitEffects(),t=Math.min(1,(now-start)/1250);ec.clearRect(0,0,w,h);
+  const x=(dir===1?.12+.76*t:.88-.76*t)*w,y=(y0+.28*t)*h,alpha=Math.sin(t*Math.PI),tail=Math.min(100,w*.18);
+  const grad=ec.createLinearGradient(x-dir*tail,y-tail*.45,x,y);grad.addColorStop(0,'rgba(243,223,255,0)');grad.addColorStop(1,'rgba(255,242,216,'+alpha+')');
+  ec.strokeStyle=grad;ec.lineWidth=1.5;ec.beginPath();ec.moveTo(x-dir*tail,y-tail*.45);ec.lineTo(x,y);ec.stroke();
+  if(t<1)requestAnimationFrame(frame);else ec.clearRect(0,0,w,h);
+ }
+ requestAnimationFrame(frame);
+}
+function scheduleShooting(){setTimeout(()=>{shootStar();scheduleShooting();},14000+Math.random()*13000);}
+// The entirely fictional, front-end-only terminal surprise. No access to any real system.
+const mainframe=$('mainframe'),letter=$('openingLetter'),verifyDays=$('verifyDays'),accessForm=$('accessForm'),tester=$('dateTester');
+const commandForm=$('commandForm'),commandInput=$('commandInput'),terminalLog=$('terminalLog'),meter=$('verificationMeter');
+const COMMANDS=['','SCAN 01','SYNC 02','VERIFY 03','UNLOCK 04'];
+let chosenVerification=0,gateBusy=false,scanToken=0,rainToken=0;
+function terminalLine(text,success=false){
+ const line=document.createElement('p');line.textContent=text;if(success)line.className='success';
+ terminalLog.append(line);while(terminalLog.children.length>12)terminalLog.firstElementChild.remove();
+ terminalLog.scrollTop=terminalLog.scrollHeight;
+}
+function updateGate(){
+ const ordinal=ordinalDay(),limit=Math.max(0,Math.min(4,ordinal));
+ for(const btn of verifyDays.querySelectorAll('[data-verify]')){
+  const day=Number(btn.dataset.verify),verified=day<=gateVerified,chosen=day===chosenVerification;
+  btn.disabled=verified||day!==gateVerified+1||day>limit||gateBusy;
+  btn.classList.toggle('verified',verified);btn.classList.toggle('selected',chosen);btn.classList.toggle('scanning',chosen&&gateBusy);
+  btn.querySelector('.verify-state').textContent=verified?'[ ✓ VERIFIED ]':day>limit?'[ LOCKED ]':chosen&&gateBusy?'[ PROCESSING ]':chosen?'[ SELECTED ]':day===gateVerified+1?'[ VERIFY ]':'[ PENDING ]';
+ }
+ accessForm.hidden=!(gateVerified===4&&ordinal>=4);
+ commandForm.hidden=!(chosenVerification&&!gateBusy);
+ meter.style.width=(gateVerified*25)+'%';
+ $('terminalFooter').textContent=gateVerified===4?'STATUS: AUTHENTICATION REQUIRED':'STATUS: '+gateVerified+'/4 VERIFIED';
+ $('terminalOutput').textContent=gateVerified===4?'> Verification complete. Enter access key.':gateBusy?'> Processing verification…':chosenVerification?'> Command console ready.':gateVerified>=limit?'> Awaiting next scheduled verification.':'> Select the next sequence.';
+}
+function verifyDay(day){
+ if(openingInProgress||gateBusy||!needsGate()||day!==gateVerified+1||day>Math.min(4,ordinalDay()))return;
+ chosenVerification=day;commandInput.value='';$('commandStatus').textContent='';
+ $('commandPrompt').textContent='> TYPE '+COMMANDS[day]+' AND PRESS RUN';
+ commandInput.placeholder=COMMANDS[day];
+ terminalLine('> SEQUENCE '+String(day).padStart(2,'0')+' SELECTED');
+ updateGate();commandInput.focus({preventScroll:true});
+}
+function normaliseKey(s){return String(s).trim().replace(/\s+/g,' ').toLowerCase();}
+function runCommand(){
+ const day=chosenVerification;
+ if(!day||gateBusy||day!==gateVerified+1||ordinalDay()<day)return;
+ if(normaliseKey(commandInput.value)!==normaliseKey(COMMANDS[day])){
+  $('commandStatus').textContent='> COMMAND NOT RECOGNISED. TYPE '+COMMANDS[day]+'.';commandInput.select();return;
+ }
+ gateBusy=true;const token=++scanToken;terminalLine('> '+COMMANDS[day]);updateGate();
+ const logs=['[···] CHECKING SEQUENCE','[···] VALIDATING DATE BLOCK','[···] CONFIRMING CHECKSUM','[ OK ] SEQUENCE VERIFIED'];
+ const delay=reduced.matches?25:385;
+ logs.forEach((line,i)=>setTimeout(()=>{
+  if(token!==scanToken)return;terminalLine(line,i===3);meter.style.width=(gateVerified*25+(i+1)*6.25)+'%';
+  if(i===3){
+   gateVerified++;chosenVerification=0;gateBusy=false;commandInput.value='';updateGate();
+   if(gateVerified===4)$('accessKey').focus({preventScroll:true});
+   else verifyDays.querySelector('[data-verify="'+(gateVerified+1)+'"]')?.focus({preventScroll:true});
+  }
+ },delay*(i+1)));
+}
+verifyDays.addEventListener('click',e=>{const b=e.target.closest('[data-verify]');if(b)verifyDay(Number(b.dataset.verify));});
+commandForm.addEventListener('submit',e=>{e.preventDefault();runCommand();});
+$('insertCommand').addEventListener('click',()=>{if(chosenVerification){commandInput.value=COMMANDS[chosenVerification];commandInput.focus({preventScroll:true});}});
+accessForm.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(gateVerified!==4||ordinalDay()<4||openingInProgress)return;
+ const correct=normaliseKey(CONTENT.openingPassword||'I love you for Allah Habibti');
+ if(normaliseKey($('accessKey').value)!==correct){$('accessStatus').textContent='> ACCESS KEY NOT RECOGNISED. TRY AGAIN.';$('accessKey').select();return;}
+ $('accessStatus').textContent='> ACCESS GRANTED.';$('terminalFooter').textContent='STATUS: ACCESS GRANTED';
+ $('accessKey').value='';launchOpening();
+});
+function launchOpening(){
+ if(openingInProgress||gateVerified!==4||ordinalDay()!==4)return;
+ openingInProgress=true;gatePassed=true;const token=++openingToken;
+ mainframe.classList.add('auth-burst');accessForm.inert=true;commandForm.inert=true;verifyDays.inert=true;
+ function later(fn,ms){setTimeout(()=>{if(token===openingToken)fn();},ms);}
+ const revealSky=()=>{
+  rainToken++;mainframe.hidden=true;mainframe.classList.remove('auth-success','auth-burst');$('countdown').hidden=true;
+  root.classList.remove('sealed');root.classList.add('opening-reveal');setInert(true);
+  document.title=SKY_TITLE;refreshToday();playFireworks(false,true);
+  later(()=>showOpeningLetter(true),reduced.matches?100:5900);
+ };
+ if(reduced.matches){later(revealSky,50);return;}
+ terminalLine('> ACCESS KEY ACCEPTED',true);
+ later(()=>{terminalLine('[ OK ] IDENTITY VERIFIED',true);$('terminalOutput').textContent='> Initialising release sequence…';},380);
+ later(()=>{terminalLine('[ OK ] SEQUENCE 04 / COMPLETE',true);$('terminalFooter').textContent='STATUS: RELEASE SEQUENCE ACTIVE';},780);
+ later(()=>{terminalLine('[ OK ] ACCESS GRANTED',true);$('terminalOutput').textContent='> ACCESS GRANTED';$('terminalFooter').textContent='STATUS: ACCESS GRANTED';},1200);
+ later(()=>{
+  mainframe.classList.remove('auth-burst');mainframe.classList.add('auth-success');
+  later(()=>{
+   $('terminal').hidden=true;const countdown=$('countdown');countdown.hidden=false;
+   let count=4;countdown.textContent=String(count);
+   function step(){if(count<=1){revealSky();return;}count--;countdown.textContent=String(count);later(step,750);}
+   later(step,750);
+  },800);
+ },1650);
+}
+function showOpeningLetter(first){
+ $('openingText').textContent=CONTENT.openingLetter||'Your opening letter is coming soon, inshaAllah.';
+ $('beginJourney').textContent=first?'Begin the journey':'Back to the sky';
+ letter.hidden=false;setInert(true);$('beginJourney').focus({preventScroll:true});
+}
+function closeOpeningLetter(){
+ letter.hidden=true;root.classList.remove('opening-reveal');openingInProgress=false;setInert(false);$('todayButton').focus({preventScroll:true});
+}
+$('beginJourney').addEventListener('click',closeOpeningLetter);
+function resetGate(){
+ openingToken++;scanToken++;rainToken++;openingInProgress=false;gateVerified=0;gatePassed=false;chosenVerification=0;gateBusy=false;letter.hidden=true;
+ root.classList.remove('opening-reveal');mainframe.classList.remove('auth-success','auth-burst','booting');
+ $('terminal').hidden=false;$('countdown').hidden=true;accessForm.inert=false;verifyDays.inert=false;commandForm.inert=false;commandForm.hidden=true;
+ $('accessKey').value='';$('accessStatus').textContent='';commandInput.value='';$('commandStatus').textContent='';terminalLog.replaceChildren();
+}
+// Decorative fictional code rain; it has no network or system access.
+function startTerminalRain(){
+ if(reduced.matches)return;
+ const token=++rainToken,canvas=$('terminalRain'),ctx=canvas.getContext('2d'),glyphs='0123456789ABCDEF<>/{}[]',r=seeded(4012027);let cols=[],last=0;
+ function frame(now){
+  if(token!==rainToken||mainframe.hidden)return;
+  if(now-last<65||document.hidden){requestAnimationFrame(frame);return;}last=now;
+  const w=root.clientWidth,h=root.clientHeight,dpr=Math.min(devicePixelRatio||1,1.5),size=17;
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)||!cols.length){
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+   cols=Array.from({length:Math.ceil(w/size)},()=>-r()*h/size);
+  }
+  ctx.fillStyle='rgba(2,4,3,.12)';ctx.fillRect(0,0,w,h);ctx.font='12px monospace';ctx.fillStyle='#275f38';
+  for(let i=0;i<cols.length;i++){
+   ctx.fillText(glyphs[Math.floor(r()*glyphs.length)],i*size,cols[i]*size);
+   if(cols[i]*size>h&&r()>.92)cols[i]=-r()*20;else cols[i]+=.8;
+  }
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+function applyCalendarDate(){
+ closeDay();if(!memory.hidden)closeMemory(false);
+ resetGate();stopEffects();stopFireworks();
+ lastCalendarKey=effectiveKey();refreshToday();
+ const showGate=needsGate();
+ root.classList.toggle('sealed',showGate);mainframe.hidden=!showGate;setInert(showGate);
+ document.title=showGate?'System Verification':SKY_TITLE;
+ tester.classList.toggle('testing',!!simulatedDate);$('realDate').disabled=!simulatedDate;
+ $('testDate').value=effectiveKey();
+ if(showGate){updateGate();terminalLine('[ OK ] LOCAL TERMINAL READY',true);terminalLine('> WAITING FOR SEQUENCE INPUT');startTerminalRain();}
+ else playFireworks();
+}
+function checkCalendarDate(){
+ if(effectiveKey()!==lastCalendarKey)applyCalendarDate();
+ else refreshToday();
+}
+$('testDate').addEventListener('change',e=>{
+ if(!e.target.value)return;
+ const [year,month,day]=e.target.value.split('-').map(Number);
+ const d=new Date(year,month-1,day,12);if(Number.isNaN(d.getTime()))return;
+ simulatedDate=d;applyCalendarDate();
+});
+$('realDate').addEventListener('click',()=>{simulatedDate=null;applyCalendarDate();});
+tester.hidden=CONTENT.showDateTester===false;root.classList.toggle("test-enabled",!tester.hidden);
+buildStars();drawMoon();drawClouds();placeStars();applyCalendarDate();scheduleShooting();
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{placeStars();drawClouds();},80)});
