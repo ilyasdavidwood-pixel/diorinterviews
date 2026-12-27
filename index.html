@@ -34,15 +34,16 @@
     <canvas class="fireworks" id="fireworks" aria-hidden="true"></canvas>
   </section>
   <canvas id="effects" class="effects" aria-hidden="true"></canvas>
-  <footer class="controls" id="controls">
-    <div class="hint">Touch the pink star for today’s dua.</div>
-    <div class="control-row">
-      <button id="todayButton" class="today-button" type="button"><span class="glow-dot"></span><span id="todayLabel">Today’s dua</span></button>
-
+  <nav class="controls" id="controls" aria-label="Daily calendar navigation">
+    <div class="sky-left" id="skyLeft">
       <button id="memoryButton" type="button" class="memory-button"><span aria-hidden="true">✧</span> My duas</button>
+      <button id="returnPalace" type="button" class="memory-button palace-return"><span aria-hidden="true">♜</span> Palace</button>
     </div>
-    <p class="preview-note"><span id="progressLabel">0 of 365 days unlocked</span></p>
-  </footer>
+    <div class="today-cluster" id="todayCluster">
+      <button id="todayButton" class="today-button" type="button"><span class="glow-dot"></span><span id="todayLabel">Today’s dua</span></button>
+      <p class="preview-note" id="progressLabel">0 of 365 days unlocked</p>
+    </div>
+  </nav>
   <div class="focus-shade" id="shade" aria-hidden="true"></div>
   <section class="reveal" id="reveal" role="dialog" aria-modal="true" aria-labelledby="duaText" hidden>
     <div class="dua-card">
@@ -72,6 +73,49 @@
       <div id="memoryList" class="memory-list"></div>
     </div>
   </section>
+  <section id="palace" class="palace" aria-label="Palace at sunset" hidden>
+    <div class="palace-backdrop" aria-hidden="true"></div>
+    <header class="palace-header">
+      <h2>For my love <span>♥</span></h2>
+      <p>Hold a treasure to reveal its message.</p>
+    </header>
+    <div class="palace-room" id="palaceRoom">
+      <img class="palace-art" src="assets/palace-sunset.png" alt="A golden palace with jewellery, a Qur’an on a stand beside a prayer mat, and an arched doorway overlooking a pink sunset">
+      <button class="palace-hotspot" type="button" data-treasure="gold" style="--x:11%;--y:61%;--hw:18%;--hh:18%" aria-label="Hold to discover the gold"><span class="treasure-mark"></span><span class="treasure-label">Gold</span></button>
+      <button class="palace-hotspot" type="button" data-treasure="diamonds" style="--x:25%;--y:64%;--hw:8%;--hh:14%" aria-label="Hold to discover the diamonds"><span class="treasure-mark"></span><span class="treasure-label">Diamonds</span></button>
+      <button class="palace-hotspot" type="button" data-treasure="ring" style="--x:33%;--y:64%;--hw:8%;--hh:14%" aria-label="Hold to discover the ring"><span class="treasure-mark"></span><span class="treasure-label">Ring</span></button>
+      <button class="palace-hotspot" type="button" data-treasure="prayer" style="--x:83%;--y:78%;--hw:23%;--hh:23%" aria-label="Hold to discover the prayer mat"><span class="treasure-mark"></span><span class="treasure-label">Prayer mat</span></button>
+      <button class="palace-hotspot" type="button" data-treasure="quran" style="--x:73%;--y:60%;--hw:12%;--hh:15%" aria-label="Hold to discover the Qur’an"><span class="treasure-mark"></span><span class="treasure-label">Qur’an</span></button>
+      <button class="palace-hotspot" type="button" data-treasure="flowers" style="--x:14%;--y:46%;--hw:14%;--hh:12%" aria-label="Hold the bouquet of flowers"><span class="treasure-mark"></span><span class="treasure-label">Flowers</span></button>
+      <button class="palace-hotspot" type="button" data-treasure="flowers" style="--x:86%;--y:46%;--hw:14%;--hh:12%" aria-label="Hold the bouquet of flowers"><span class="treasure-mark"></span><span class="treasure-label">Flowers</span></button>
+      <button class="palace-hotspot sunset-hotspot" type="button" data-treasure="sunset" style="--x:50%;--y:39%;--hw:24%;--hh:23%" aria-label="Hold to discover the sunset"><span class="treasure-mark"></span><span class="treasure-label">Sunset</span></button>
+      <button class="palace-exit" id="palaceExit" type="button"><span aria-hidden="true">✧</span> Step outside</button>
+    </div>
+    <div class="palace-mobile-actions" id="palaceMobileActions" aria-label="Palace treasures">
+      <button type="button" data-treasure="gold">Gold</button><button type="button" data-treasure="diamonds">Diamonds</button><button type="button" data-treasure="ring">Ring</button><button type="button" data-treasure="prayer">Prayer mat</button><button type="button" data-treasure="sunset">Sunset</button><button type="button" data-treasure="flowers">Flowers</button><button type="button" data-treasure="quran">Qur’an</button>
+      <button type="button" id="palaceExitMobile" class="palace-mobile-exit">Step outside <span aria-hidden="true">✧</span></button>
+    </div>
+    <p class="palace-hint" id="palaceHint" role="status" aria-live="polite"></p>
+    <section id="treasureDialog" class="treasure-dialog" role="dialog" aria-modal="true" aria-labelledby="treasureTitle" hidden>
+      <div class="treasure-paper">
+        <p class="treasure-kicker" id="treasureTitle"></p>
+        <p class="treasure-message" id="treasureMessage"></p>
+        <div class="treasure-ornament" aria-hidden="true">✧</div>
+        <button id="closeTreasure" type="button">Back to the palace</button>
+      </div>
+    </section>
+  </section>
+  <div id="sunsetTransition" class="sunset-transition" hidden>
+    <div class="sunset-warm" aria-hidden="true"></div>
+    <div class="setting-sun" aria-hidden="true"></div>
+    <div class="setting-horizon" aria-hidden="true"></div>
+    <div class="sunset-night" aria-hidden="true"></div>
+    <section class="transition-message" role="dialog" aria-modal="true" aria-labelledby="transitionTitle" aria-describedby="transitionText">
+      <h2 id="transitionTitle"></h2>
+      <p id="transitionText" tabindex="0"></p>
+      <button id="transitionContinue" type="button"></button>
+    </section>
+  </div>
   <aside id="dateTester" class="date-tester" aria-label="Temporary date simulator">
     <label for="testDate">Test date</label><input id="testDate" type="date" aria-label="Simulate a date"><button id="realDate" type="button">Use today</button>
   </aside>
