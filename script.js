@@ -1,10 +1,11 @@
 'use strict';
 /* Personal text and release mode are configured in content.js. */
 const CONTENT=window.STAR_CALENDAR_CONTENT||{showDateTester:true,duas:{},specialDates:{},openingLetter:'',finalLetter:''};
-const YEAR=2027, FIRST_STAR=4, LAST_STAR=364, STAR_COUNT=LAST_STAR-FIRST_STAR+1;
+const YEAR=2027, FIRST_STAR=4, LAST_STAR=364, STAR_COUNT=LAST_STAR-FIRST_STAR+1, FLIGHT_MS=1040;
 const SKY_TITLE="May Allah write us together forever just as he wrote the stars together";
 const PLACEHOLDER='Dua coming soon, inshaAllah';
 let simulatedDate=null,gateVerified=0,gatePassed=false,openingInProgress=false,openingToken=0,lastCalendarKey='';
+let palaceActive=false,palaceTransitioning=false,palaceToken=0,pendingGrandReveal=false,holdTimer=0,heldButton=null,holdTriggered=false,holdOrigin=null,treasureFocus=null;
 const $ = id => document.getElementById(id);
 const root = $('experience'), sky = $('sky'), world = $('world'), starLayer = $('stars'), moon = $('moon');
 const dialog = $('reveal'), byDay = new Map();
@@ -47,37 +48,44 @@ function buildStars(){
  starLayer.append(fragment);byDay.set(365,moon);
 }
 function placeStars(){
- sky.style.top="";const intro=$("intro");if(intro.offsetHeight>0){const minTop=intro.offsetTop+intro.offsetHeight+12;if(minTop>sky.offsetTop)sky.style.top=minTop+"px";}
  const w=sky.clientWidth,h=sky.clientHeight;
  if(!w||!h)return;
- const moonSize=Math.min(235,Math.max(100,Math.min(w*.32,h*.43)));
+ const moonSize=Math.min(235,Math.max(100,Math.min(w*.32,h*.35)));
  sky.style.setProperty('--moon-size',moonSize+'px');
- const hit=Math.max(12,Math.min(36,Math.sqrt(w*h/STAR_COUNT)*.89));
+ const hit=Math.max(12,Math.min(36,Math.sqrt(w*h/STAR_COUNT)*.86));
  sky.style.setProperty('--hit',hit+'px');
- // A seeded jittered grid ensures all days are unique and remain outside the moon.
- const r=seeded(9182027), cols=Math.ceil(Math.sqrt(STAR_COUNT*w/h)*1.11), rows=Math.ceil(STAR_COUNT*1.35/cols);
- let pool=[];
- for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-  const px=10+(x+.15+r()*.7)*(w-20)/cols,py=5+(y+.15+r()*.7)*(h-10)/rows;
-  if(Math.hypot(px-w*.5,py-h*.46)>moonSize*.5+hit*.65)pool.push({x:px,y:py});
+ // Use the full viewport and reserve only real UI rectangles and the lunar disc.
+ const bounds=sky.getBoundingClientRect(),avoid=[];
+ for(const id of ['intro','skyLeft','todayCluster','dateTester']){
+  const el=$(id);if(!el||el.hidden)continue;
+  const box=el.getBoundingClientRect();if(!box.width||!box.height)continue;
+  const pad=hit*.48+4;
+  avoid.push({left:box.left-bounds.left-pad,right:box.right-bounds.left+pad,top:box.top-bounds.top-pad,bottom:box.bottom-bounds.top+pad});
  }
- // Densify if a narrow screen has a large moon relative to the starfield.
- if(pool.length<STAR_COUNT){
-  pool=[];const cols2=cols+4,rows2=rows+5;
-  for(let y=0;y<rows2;y++)for(let x=0;x<cols2;x++){
-   const px=8+(x+.12+r()*.76)*(w-16)/cols2,py=4+(y+.12+r()*.76)*(h-8)/rows2;
-   if(Math.hypot(px-w*.5,py-h*.46)>moonSize*.5+hit*.4)pool.push({x:px,y:py});
+ const clear=(x,y)=>Math.hypot(x-w*.5,y-h*.5)>moonSize*.5+hit*.6&&!avoid.some(b=>x>b.left&&x<b.right&&y>b.top&&y<b.bottom);
+ const r=seeded(9182027),baseCols=Math.ceil(Math.sqrt(STAR_COUNT*w/h)*1.06);
+ let pool=[];
+ // Seeded jitter avoids straight rows; refine the candidate grid on narrow screens.
+ for(let attempt=0;attempt<7;attempt++){
+  pool=[];
+  const cols=Math.max(4,Math.ceil(baseCols*(1+attempt*.15))),rows=Math.ceil(STAR_COUNT*(1.48+attempt*.24)/cols);
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+   const px=7+(x+.08+r()*.84)*(w-14)/cols,py=7+(y+.08+r()*.84)*(h-14)/rows;
+   if(clear(px,py))pool.push({x:px,y:py});
   }
+  if(pool.length>=STAR_COUNT)break;
  }
  for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
- // As an extreme-size fallback, arrange points around the lunar disc.
- while(pool.length<STAR_COUNT){const angle=r()*Math.PI*2, radius=moonSize*.5+10+r()*Math.max(w,h)*.44;const x=Math.max(5,Math.min(w-5,w*.5+Math.cos(angle)*radius)),y=Math.max(5,Math.min(h-5,h*.46+Math.sin(angle)*radius));pool.push({x,y});}
+ // Extra candidates for extremely short or narrow viewports.
+ let attempts=0;
+ while(pool.length<STAR_COUNT&&attempts++<50000){const x=7+r()*(w-14),y=7+r()*(h-14);if(clear(x,y))pool.push({x,y});}
+ while(pool.length<STAR_COUNT){const x=7+r()*(w-14),y=7+r()*(h-14);if(Math.hypot(x-w*.5,y-h*.5)>moonSize*.5)pool.push({x,y});}
  positions.length=0;
  for(let day=FIRST_STAR;day<=LAST_STAR;day++){
   const p=pool[day-FIRST_STAR];positions[day]=p;
   const el=byDay.get(day);el.style.left=p.x+'px';el.style.top=p.y+'px';
  }
- positions[365]={x:w*.5,y:h*.46};
+ positions[365]={x:w*.5,y:h*.5};
  if(selected)applyZoom(selected);
 }
 function refreshToday(){
@@ -134,7 +142,7 @@ function renderMemory(){
  }
 }
 function openMemory(){
- if(selected||celebrating||needsGate()||openingInProgress)return;
+ if(selected||celebrating||needsGate()||openingInProgress||palaceActive||palaceTransitioning)return;
  stopEffects();renderMemory();setInert(true);memory.hidden=false;$('closeMemory').focus({preventScroll:true});
 }
 function closeMemory(restore=true){
@@ -154,7 +162,7 @@ function finishFinale(){
  stopFireworks();showDay(365);
 }
 function openDay(day){
- if(!byDay.has(day)||day>availableDay()||celebrating||needsGate()||openingInProgress)return;
+ if(!byDay.has(day)||day>availableDay()||celebrating||needsGate()||openingInProgress||palaceActive||palaceTransitioning)return;
  clearTimeout(animTimer);
  if(!memory.hidden){closeMemory(false);lastFocus=$('memoryButton');}
  else if(!selected)lastFocus=document.activeElement;
@@ -175,7 +183,7 @@ function showDay(day){
  showText('personalNote',day===365?(CONTENT.finalLetter||c.note):c.note);
  $('prevDay').disabled=day<=FIRST_STAR;
  $('nextDay').disabled=day>=365||day>=availableDay();
- animTimer=setTimeout(()=>{if(selected!==day)return;dialog.hidden=false;requestAnimationFrame(()=>{if(selected!==day)return;dialog.classList.add('ready');$('back').focus({preventScroll:true});});},reduced.matches?0:1050);
+ animTimer=setTimeout(()=>{if(selected!==day)return;dialog.hidden=false;requestAnimationFrame(()=>{if(selected!==day)return;dialog.classList.add('ready');$('back').focus({preventScroll:true});});},reduced.matches?0:FLIGHT_MS+10);
 }
 function closeDay(){
  if(!selected&&!celebrating)return;
@@ -196,11 +204,11 @@ $('back').addEventListener('click',closeDay);
 $('prevDay').addEventListener('click',()=>openDay(selected-1));
 $('nextDay').addEventListener('click',()=>openDay(selected+1));
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){if(!$('openingLetter').hidden&&!openingInProgress)closeOpeningLetter();else if(!memory.hidden)closeMemory();else closeDay();}
+ if(e.key==='Escape'){if(!$('treasureDialog').hidden)closeTreasure();else if(!$('openingLetter').hidden&&!openingInProgress)closeOpeningLetter();else if(!memory.hidden)closeMemory();else closeDay();}
  if(e.key!=='Tab')return;
- const region=!$('openingLetter').hidden?$('openingLetter'):!memory.hidden?memory:celebrating?finale:selected&&!dialog.hidden?dialog:null;
+ const region=!$('sunsetTransition').hidden&&!$('sunsetTransition').classList.contains('dissolve')?$('sunsetTransition'):!$('treasureDialog').hidden?$('treasureDialog'):!$('openingLetter').hidden?$('openingLetter'):!memory.hidden?memory:celebrating?finale:selected&&!dialog.hidden?dialog:null;
  if(!region)return;
- const focusables=[...region.querySelectorAll('button:not([disabled])')];const first=focusables[0],last=focusables.at(-1);
+ const focusables=[...region.querySelectorAll('button:not([disabled]), [tabindex="0"]')];if(!focusables.length)return;const first=focusables[0],last=focusables.at(-1);
  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkCalendarDate()});
@@ -323,7 +331,7 @@ function playFlight(){
  if(reduced.matches)return;
  const token=++effectToken,r=seeded(130+selected),stars=Array.from({length:92},()=>({angle:r()*Math.PI*2,d:r()*.88+.06,speed:r()*.9+.5,alpha:r()*.58+.18})),start=performance.now();
  function frame(now){
-  if(token!==effectToken)return;const {w,h}=fitEffects(),t=Math.min(1,(now-start)/1040);ec.clearRect(0,0,w,h);
+  if(token!==effectToken)return;const {w,h}=fitEffects(),t=Math.min(1,(now-start)/FLIGHT_MS);ec.clearRect(0,0,w,h);
   const strength=Math.sin(Math.PI*t),cx=w*.5,cy=h*.34,extent=Math.hypot(w,h)*.75;
   for(const p of stars){
    const dist=p.d*extent*(.5+2*t*t*p.speed),len=(2+strength*(15+30*p.speed))*Math.min(1,dist/100),dx=Math.cos(p.angle),dy=Math.sin(p.angle),x=cx+dx*dist,y=cy+dy*dist;
@@ -334,7 +342,7 @@ function playFlight(){
  requestAnimationFrame(frame);
 }
 function shootStar(){
- if(selected||celebrating||!memory.hidden||needsGate()||openingInProgress||!$('openingLetter').hidden||document.hidden||reduced.matches)return;
+ if(selected||celebrating||!memory.hidden||needsGate()||openingInProgress||palaceActive||palaceTransitioning||!$('openingLetter').hidden||document.hidden||reduced.matches)return;
  const token=++effectToken,start=performance.now(),dir=Math.random()>.5?1:-1,y0=.20+Math.random()*.38;
  function frame(now){
   if(token!==effectToken)return;const {w,h}=fitEffects(),t=Math.min(1,(now-start)/1250);ec.clearRect(0,0,w,h);
@@ -403,7 +411,9 @@ $('insertCommand').addEventListener('click',()=>{if(chosenVerification){commandI
 accessForm.addEventListener('submit',e=>{
  e.preventDefault();
  if(gateVerified!==4||ordinalDay()<4||openingInProgress)return;
- const correct=normaliseKey(CONTENT.openingPassword||'I love you so much for Allah Habibti');
+ // Migrate the original default without replacing her personal content.js.
+ const configured=normaliseKey(CONTENT.openingPassword||'');
+ const correct=(!configured||configured===normaliseKey('I love you for Allah Habibti'))?normaliseKey('I love you so much for Allah habibti'):configured;
  if(normaliseKey($('accessKey').value)!==correct){$('accessStatus').textContent='> ACCESS KEY NOT RECOGNISED. TRY AGAIN.';$('accessKey').select();return;}
  $('accessStatus').textContent='> ACCESS GRANTED.';$('terminalFooter').textContent='STATUS: ACCESS GRANTED';
  $('accessKey').value='';launchOpening();
@@ -415,9 +425,8 @@ function launchOpening(){
  function later(fn,ms){setTimeout(()=>{if(token===openingToken)fn();},ms);}
  const revealSky=()=>{
   rainToken++;mainframe.hidden=true;mainframe.classList.remove('auth-success','auth-burst');$('countdown').hidden=true;
-  root.classList.remove('sealed');root.classList.add('opening-reveal');setInert(true);
-  document.title=SKY_TITLE;refreshToday();playFireworks(false,true);
-  later(()=>showOpeningLetter(true),reduced.matches?100:5900);
+  root.classList.remove('sealed');document.title=SKY_TITLE;refreshToday();
+  openPalace(true);
  };
  if(reduced.matches){later(revealSky,50);return;}
  terminalLine('> ACCESS KEY ACCEPTED',true);
@@ -470,17 +479,129 @@ function startTerminalRain(){
  }
  requestAnimationFrame(frame);
 }
+// Interactive palace. All messages are personal copy for the gift; overrides
+// can be supplied through CONTENT.palaceMessages without changing animations.
+const palace=$('palace'),palaceRoom=$('palaceRoom'),palaceMobile=$('palaceMobileActions'),treasureDialog=$('treasureDialog'),sunsetTransition=$('sunsetTransition');
+const PALACE_MESSAGES={
+ gold:{title:'Gold',message:'InshaAllah, one day I can buy a million pounds worth of gold for our wedding, habibti.'},
+ diamonds:{title:'Diamonds',message:'I would love to shower you in diamonds, habibti, yet even the most precious diamonds could never compare to you. You are one of Allah’s most beautiful blessings in my life, may Allah guide me to become a better man, strengthen my deen, and help me become someone worthy of your beautiful diamond of a heart and the love you give me. May He always keep our hearts close to Him and fill our future with endless barakah.'},
+ ring:{title:'A little promise',message:'May Allah one day let me have the most beautiful marriage with you, where I can place the most beautiful ring upon your finger, and may that marriage last forever with you.'},
+ flowers:{title:'Flowers',message:'Every day, inshaAllah, I want you to have beautiful flowers. Flowers reflect the beauty of Allah’s perfection, and you reflect the beauty of Allah’s most perfect creation.'},
+ prayer:{title:'Prayer mat',message:'I will always worship Allah and make dua for the most perfect love and marriage with you that Allah could will, one that lasts from now until forever, inshaAllah. May Allah bless us to be move together from this Dunya into Jannatul Firdaus forever, habibti.'},
+ quran:{title:'Qur’an',message:'May our love always grow, habibti, and may our hearts always find their way back to Allah. May we grow closer to Him, and through our closeness to Him, grow closer to one another. May we always walk the right path together, strengthening our sabr, deepening our tawakkul, and placing our trust entirely in His beautiful plans for us. When tests come our way, may we turn to Allah and he grow our love together and our love with him our patience, kindness and understanding. May our love be a means of bringing us closer to Him, and may Allah bless our journey together, walking the path to him, from this dunya to the gardens of Jannah, together forever habibti. Ameen.'},
+ sunset:{title:'Sunset',message:'There are two beautiful things in my sight: you and the sunset. And you’re the most beautiful, habibti.'}
+};
+function cancelHold(showHint=false){
+ if(holdTimer)clearTimeout(holdTimer);holdTimer=0;
+ if(heldButton){heldButton.classList.remove('holding');if(!holdTriggered)$('palaceHint').textContent=showHint?'Press and hold a little longer to discover its message.':'';}
+ heldButton=null;holdOrigin=null;holdTriggered=false;
+}
+function showTreasure(key,trigger){
+ if(!palaceActive||palaceTransitioning||!treasureDialog.hidden||!PALACE_MESSAGES[key])return;
+ const custom=CONTENT.palaceMessages?.[key],entry=PALACE_MESSAGES[key];
+ $('treasureTitle').textContent=typeof custom==='object'&&custom?.title?custom.title:entry.title;
+ $('treasureMessage').textContent=typeof custom==='string'?custom:custom?.message||entry.message;
+ $('treasureMessage').classList.toggle('long-message',$('treasureMessage').textContent.length>290);
+ treasureFocus=trigger||document.activeElement;treasureDialog.hidden=false;palaceRoom.inert=true;palaceMobile.inert=true;$('palaceHint').textContent='';
+ $('closeTreasure').focus({preventScroll:true});
+}
+function closeTreasure(restore=true){
+ const wasOpen=!treasureDialog.hidden;treasureDialog.hidden=true;palaceRoom.inert=palaceTransitioning;palaceMobile.inert=palaceTransitioning;
+ if(wasOpen&&restore&&treasureFocus instanceof HTMLElement)treasureFocus.focus({preventScroll:true});
+}
+for(const button of palace.querySelectorAll('[data-treasure]')){
+ button.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!palaceActive||palaceTransitioning||!treasureDialog.hidden)return;
+  cancelHold();heldButton=button;holdOrigin={x:e.clientX,y:e.clientY};button.classList.add('holding');$('palaceHint').textContent='Keep holding…';
+  try{button.setPointerCapture(e.pointerId);}catch{}
+  holdTimer=setTimeout(()=>{holdTriggered=true;button.classList.remove('holding');showTreasure(button.dataset.treasure,button);},680);
+ });
+ button.addEventListener('pointermove',e=>{if(heldButton===button&&holdOrigin&&Math.hypot(e.clientX-holdOrigin.x,e.clientY-holdOrigin.y)>24)cancelHold(false);});
+ button.addEventListener('pointerup',()=>{if(heldButton===button)cancelHold(true);});
+ button.addEventListener('pointercancel',()=>{if(heldButton===button)cancelHold(false);});
+ button.addEventListener('contextmenu',e=>e.preventDefault());
+ button.addEventListener('click',e=>{if(e.detail===0)showTreasure(button.dataset.treasure,button);});
+}
+$('closeTreasure').addEventListener('click',()=>closeTreasure());
+treasureDialog.addEventListener('click',e=>{if(e.target===treasureDialog)closeTreasure();});
+const TRANSITION_MESSAGES={
+ sunrise:'As the sun rises, habibti, I thank Allah for granting me another day of life and for blessing my life with you. May He grant us a beautiful future where every sunrise is one we share, where we begin our mornings with gratitude to Him and spend our years growing closer to Allah and each other. May every tomorrow bring us closer to the future we make dua for. Ameen. ❤️',
+ sunset:'As the day comes to an end, habibti, I thank Allah for another day with you in my life. May He answer the duas we carry in our hearts and bless us with a future where I never have to wish you goodnight from afar. May we spend countless days together, finding the most perfect peace and love in eachother and worshiping Allah for bringing our hearts together. Ameen.❤️'
+};
+let transitionFinish=null;
+const transitionContinue=$('transitionContinue');
+function hideSkyTransition(){
+ transitionFinish=null;sunsetTransition.hidden=true;sunsetTransition.classList.remove('running','dissolve','sunrise');
+}
+function startSkyTransition(direction,finish,token){
+ if(token!==palaceToken)return;
+ const sunrise=direction==='sunrise';
+ sunsetTransition.classList.remove('running','dissolve');
+ sunsetTransition.classList.toggle('sunrise',sunrise);
+ $('transitionTitle').textContent=sunrise?'Sunrise':'Sunset';
+ $('transitionText').textContent=TRANSITION_MESSAGES[direction];
+ $('transitionText').scrollTop=0;
+ transitionContinue.textContent=sunrise?'Continue to the palace':'Continue to the stars';
+ transitionContinue.disabled=false;transitionFinish=finish;sunsetTransition.hidden=false;
+ requestAnimationFrame(()=>{if(token===palaceToken){sunsetTransition.classList.add('running');$('transitionText').focus({preventScroll:true});}});
+}
+transitionContinue.addEventListener('click',()=>{
+ if(!transitionFinish||sunsetTransition.hidden)return;
+ const finish=transitionFinish;transitionFinish=null;transitionContinue.disabled=true;finish();
+});
+function resetPalace(){
+ palaceToken++;cancelHold();palaceActive=false;palaceTransitioning=false;pendingGrandReveal=false;palace.hidden=true;palace.classList.remove('walking-out');root.classList.remove('inside-palace');
+ hideSkyTransition();closeTreasure(false);$('palaceHint').textContent='';
+}
+function openPalace(grand=false,preserveTransition=false){
+ if(needsGate()||palaceTransitioning)return;
+ palaceToken++;if(!preserveTransition)hideSkyTransition();palaceActive=true;pendingGrandReveal=grand;palace.hidden=false;palace.classList.remove('walking-out');root.classList.add('inside-palace');
+ palaceRoom.inert=false;palaceMobile.inert=false;treasureDialog.hidden=true;$('palaceHint').textContent='';setInert(true);stopEffects();stopFireworks();palace.tabIndex=-1;palace.focus({preventScroll:true});
+}
+function leavePalace(){
+ if(!palaceActive||palaceTransitioning||!treasureDialog.hidden)return;
+ cancelHold();palaceTransitioning=true;palaceRoom.inert=true;palaceMobile.inert=true;palace.classList.add('walking-out');
+ const token=++palaceToken,grand=pendingGrandReveal;
+ function later(fn,ms){setTimeout(()=>{if(token===palaceToken)fn();},ms);}
+ function showSky(){
+  palace.hidden=true;palaceActive=false;palaceTransitioning=false;pendingGrandReveal=false;root.classList.remove('inside-palace');palace.classList.remove('walking-out');
+  if(grand)root.classList.add('opening-reveal');
+  refreshToday();placeStars();setInert(grand);
+  sunsetTransition.classList.add('dissolve');
+  later(hideSkyTransition,reduced.matches?0:800);
+  if(grand){
+   playFireworks(false,true);later(()=>showOpeningLetter(true),reduced.matches?50:5900);
+  }else{
+   playFireworks();$('todayButton').focus({preventScroll:true});
+  }
+ }
+ if(reduced.matches)startSkyTransition('sunset',showSky,token);
+ else later(()=>startSkyTransition('sunset',showSky,token),600);
+}
+function returnToPalace(){
+ if(needsGate()||openingInProgress||selected||celebrating||palaceActive||palaceTransitioning||!memory.hidden)return;
+ palaceTransitioning=true;setInert(true);stopEffects();stopFireworks();
+ const token=++palaceToken;
+ startSkyTransition('sunrise',()=>{
+  palaceTransitioning=false;openPalace(false,true);
+  const revealToken=palaceToken;sunsetTransition.classList.add('dissolve');
+  setTimeout(()=>{if(revealToken===palaceToken)hideSkyTransition();},reduced.matches?0:800);
+ },token);
+}
+$('palaceExit').addEventListener('click',leavePalace);
+$('palaceExitMobile').addEventListener('click',leavePalace);
+$('returnPalace').addEventListener('click',returnToPalace);
 function applyCalendarDate(){
  closeDay();if(!memory.hidden)closeMemory(false);
- resetGate();stopEffects();stopFireworks();
+ resetGate();resetPalace();stopEffects();stopFireworks();
  lastCalendarKey=effectiveKey();refreshToday();
  const showGate=needsGate();
- root.classList.toggle('sealed',showGate);mainframe.hidden=!showGate;setInert(showGate);
+ root.classList.toggle('sealed',showGate);mainframe.hidden=!showGate;setInert(showGate);placeStars();
  document.title=showGate?'System Verification':SKY_TITLE;
  tester.classList.toggle('testing',!!simulatedDate);$('realDate').disabled=!simulatedDate;
  $('testDate').value=effectiveKey();
  if(showGate){updateGate();terminalLine('[ OK ] LOCAL TERMINAL READY',true);terminalLine('> WAITING FOR SEQUENCE INPUT');startTerminalRain();}
- else playFireworks();
+ else openPalace(false);
 }
 function checkCalendarDate(){
  if(effectiveKey()!==lastCalendarKey)applyCalendarDate();
@@ -494,5 +615,6 @@ $('testDate').addEventListener('change',e=>{
 });
 $('realDate').addEventListener('click',()=>{simulatedDate=null;applyCalendarDate();});
 tester.hidden=CONTENT.showDateTester===false;root.classList.toggle("test-enabled",!tester.hidden);
-buildStars();drawMoon();drawClouds();placeStars();applyCalendarDate();scheduleShooting();
+buildStars();drawMoon();drawClouds();applyCalendarDate();scheduleShooting();
+if(document.fonts?.ready)document.fonts.ready.then(()=>placeStars());
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{placeStars();drawClouds();},80)});
