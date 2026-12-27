@@ -403,7 +403,7 @@ $('insertCommand').addEventListener('click',()=>{if(chosenVerification){commandI
 accessForm.addEventListener('submit',e=>{
  e.preventDefault();
  if(gateVerified!==4||ordinalDay()<4||openingInProgress)return;
- const correct=normaliseKey(CONTENT.openingPassword||'I love you for Allah Habibti');
+ const correct=normaliseKey(CONTENT.openingPassword||'I love you so much for Allah Habibti');
  if(normaliseKey($('accessKey').value)!==correct){$('accessStatus').textContent='> ACCESS KEY NOT RECOGNISED. TRY AGAIN.';$('accessKey').select();return;}
  $('accessStatus').textContent='> ACCESS GRANTED.';$('terminalFooter').textContent='STATUS: ACCESS GRANTED';
  $('accessKey').value='';launchOpening();
