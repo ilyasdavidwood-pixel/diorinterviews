@@ -368,3 +368,11 @@ h1,.dua-card h2{font-family:Playfair,Georgia,serif}
 @keyframes sun-descend-mobile{0%{top:25%;opacity:1}80%{top:77%;opacity:1}100%{top:85%;opacity:0}}
 @media(max-height:520px) and (orientation:landscape){.transition-message{max-height:82dvh;padding:12px 16px;gap:8px}.transition-message p{font-size:15px;line-height:1.45}.transition-message h2{font-size:22px}.transition-message button{padding:8px 16px}}
 @media(prefers-reduced-motion:reduce){.sunset-transition:not(.sunrise) .sunset-night{opacity:1}.sunset-transition.sunrise .sunset-night{opacity:0}}
+
+
+/* Clear the reading panel without hiding the sky, then finish the journey. */
+.transition-message{transition:opacity .28s ease,transform .28s ease}
+.sunset-transition.finishing .transition-message{opacity:0;transform:translateY(12px);pointer-events:none}
+.sunset-transition:focus{outline:none}
+.sunset-transition.reading-hold .sunset-warm,.sunset-transition.reading-hold .setting-sun,.sunset-transition.reading-hold .sunset-night{animation-play-state:paused}
+.sunset-transition.fallback-fast .sunset-warm,.sunset-transition.fallback-fast .setting-sun,.sunset-transition.fallback-fast .sunset-night{animation-duration:3.4s;animation-play-state:running}
