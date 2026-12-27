@@ -208,6 +208,7 @@ document.addEventListener('keydown',e=>{
  if(e.key!=='Tab')return;
  const region=!$('sunsetTransition').hidden&&!$('sunsetTransition').classList.contains('dissolve')?$('sunsetTransition'):!$('treasureDialog').hidden?$('treasureDialog'):!$('openingLetter').hidden?$('openingLetter'):!memory.hidden?memory:celebrating?finale:selected&&!dialog.hidden?dialog:null;
  if(!region)return;
+ if(region.id==='sunsetTransition'&&region.classList.contains('finishing')){e.preventDefault();return;}
  const focusables=[...region.querySelectorAll('button:not([disabled]), [tabindex="0"]')];if(!focusables.length)return;const first=focusables[0],last=focusables.at(-1);
  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
 });
@@ -528,26 +529,76 @@ const TRANSITION_MESSAGES={
  sunrise:'As the sun rises, habibti, I thank Allah for granting me another day of life and for blessing my life with you. May He grant us a beautiful future where every sunrise is one we share, where we begin our mornings with gratitude to Him and spend our years growing closer to Allah and each other. May every tomorrow bring us closer to the future we make dua for. Ameen. ❤️',
  sunset:'As the day comes to an end, habibti, I thank Allah for another day with you in my life. May He answer the duas we carry in our hearts and bless us with a future where I never have to wish you goodnight from afar. May we spend countless days together, finding the most perfect peace and love in eachother and worshiping Allah for bringing our hearts together. Ameen.❤️'
 };
-let transitionFinish=null;
-const transitionContinue=$('transitionContinue');
+let transitionFinish=null,transitionPauseTimer=0;
+const transitionContinue=$('transitionContinue'),transitionMessage=$('transitionMessage');
+const TRANSITION_READING_LIMIT=15000,TRANSITION_FINISH_MS=3400;
+function skyTransitionAnimations(){
+ return (sunsetTransition.getAnimations?.({subtree:true})||[]).filter(a=>['sunset-dim','sun-descend','sun-descend-mobile','night-rise'].includes(a.animationName));
+}
+function resetTransitionMessage(){
+ transitionMessage.inert=false;transitionMessage.removeAttribute('aria-hidden');
+}
 function hideSkyTransition(){
- transitionFinish=null;sunsetTransition.hidden=true;sunsetTransition.classList.remove('running','dissolve','sunrise');
+ clearTimeout(transitionPauseTimer);transitionPauseTimer=0;transitionFinish=null;
+ sunsetTransition.hidden=true;sunsetTransition.classList.remove('running','dissolve','sunrise','finishing','reading-hold','fallback-fast');
+ resetTransitionMessage();
 }
 function startSkyTransition(direction,finish,token){
  if(token!==palaceToken)return;
+ clearTimeout(transitionPauseTimer);transitionPauseTimer=0;resetTransitionMessage();
  const sunrise=direction==='sunrise';
- sunsetTransition.classList.remove('running','dissolve');
+ sunsetTransition.classList.remove('running','dissolve','finishing','reading-hold','fallback-fast');
  sunsetTransition.classList.toggle('sunrise',sunrise);
  $('transitionTitle').textContent=sunrise?'Sunrise':'Sunset';
  $('transitionText').textContent=TRANSITION_MESSAGES[direction];
  $('transitionText').scrollTop=0;
- transitionContinue.textContent=sunrise?'Continue to the palace':'Continue to the stars';
+ transitionContinue.textContent=sunrise?'Continue to the palace ❤️':'Continue to the stars ❤️';
  transitionContinue.disabled=false;transitionFinish=finish;sunsetTransition.hidden=false;
- requestAnimationFrame(()=>{if(token===palaceToken){sunsetTransition.classList.add('running');$('transitionText').focus({preventScroll:true});}});
+ requestAnimationFrame(()=>{
+  if(token!==palaceToken)return;
+  sunsetTransition.classList.add('running');$('transitionText').focus({preventScroll:true});
+  if(reduced.matches||!transitionFinish)return;
+  // Reserve the second half of the scene even if reading takes several minutes.
+  transitionPauseTimer=setTimeout(()=>{
+   if(token!==palaceToken||!transitionFinish)return;
+   const animations=skyTransitionAnimations();
+   if(animations.length){
+    for(const a of animations){a.pause();a.currentTime=Math.min(Number(a.currentTime)||0,TRANSITION_READING_LIMIT);}
+   }else sunsetTransition.classList.add('reading-hold');
+  },TRANSITION_READING_LIMIT);
+ });
 }
 transitionContinue.addEventListener('click',()=>{
  if(!transitionFinish||sunsetTransition.hidden)return;
- const finish=transitionFinish;transitionFinish=null;transitionContinue.disabled=true;finish();
+ const finish=transitionFinish,token=palaceToken;transitionFinish=null;transitionContinue.disabled=true;
+ clearTimeout(transitionPauseTimer);transitionPauseTimer=0;
+ sunsetTransition.focus({preventScroll:true});
+ transitionMessage.inert=true;transitionMessage.setAttribute('aria-hidden','true');
+ sunsetTransition.classList.add('finishing');
+ if(reduced.matches){finish();return;}
+ // Fade only the message first; then accelerate the existing animations
+ // without restarting or jumping back to the beginning of the sky.
+ setTimeout(()=>{
+  if(token!==palaceToken||sunsetTransition.hidden)return;
+  const animations=skyTransitionAnimations();
+  sunsetTransition.classList.remove('reading-hold');
+  if(animations.length){
+   for(const a of animations){
+    const end=Number(a.effect.getComputedTiming().endTime);
+    const remaining=Math.max(0,end-(Number(a.currentTime)||0));
+    if(!remaining)continue;
+    const rate=Math.max(1,remaining/TRANSITION_FINISH_MS);
+    if(typeof a.updatePlaybackRate==='function')a.updatePlaybackRate(rate);else a.playbackRate=rate;
+    a.play();
+   }
+  }else sunsetTransition.classList.add('fallback-fast');
+  setTimeout(()=>{
+   if(token!==palaceToken||sunsetTransition.hidden)return;
+   // Let the complete sunrise or sunset linger before the next scene fades in.
+   for(const a of animations){try{a.finish();}catch{}}
+   setTimeout(()=>{if(token===palaceToken&&!sunsetTransition.hidden)finish();},250);
+  },TRANSITION_FINISH_MS);
+ },300);
 });
 function resetPalace(){
  palaceToken++;cancelHold();palaceActive=false;palaceTransitioning=false;pendingGrandReveal=false;palace.hidden=true;palace.classList.remove('walking-out');root.classList.remove('inside-palace');
