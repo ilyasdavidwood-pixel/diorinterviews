@@ -529,75 +529,90 @@ const TRANSITION_MESSAGES={
  sunrise:'As the sun rises, habibti, I thank Allah for granting me another day of life and for blessing my life with you. May He grant us a beautiful future where every sunrise is one we share, where we begin our mornings with gratitude to Him and spend our years growing closer to Allah and each other. May every tomorrow bring us closer to the future we make dua for. Ameen. ❤️',
  sunset:'As the day comes to an end, habibti, I thank Allah for another day with you in my life. May He answer the duas we carry in our hearts and bless us with a future where I never have to wish you goodnight from afar. May we spend countless days together, finding the most perfect peace and love in eachother and worshiping Allah for bringing our hearts together. Ameen.❤️'
 };
-let transitionFinish=null,transitionPauseTimer=0;
+let transitionFinish=null,transitionRun=0,transitionFrame=0,transitionProgress=0,transitionSunrise=false;
 const transitionContinue=$('transitionContinue'),transitionMessage=$('transitionMessage');
-const TRANSITION_READING_LIMIT=15000,TRANSITION_FINISH_MS=3400;
-function skyTransitionAnimations(){
- return (sunsetTransition.getAnimations?.({subtree:true})||[]).filter(a=>['sunset-dim','sun-descend','sun-descend-mobile','night-rise'].includes(a.animationName));
+const transitionWarm=$('transitionWarm'),transitionSun=$('transitionSun'),transitionHorizon=$('transitionHorizon'),transitionNight=$('transitionNight');
+const TRANSITION_READING_PROGRESS=.26,TRANSITION_READING_MS=26000,TRANSITION_FINISH_MS=4700;
+function transitionEase(a,b,x){
+ const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);
+}
+function renderSkyTransition(progress){
+ transitionProgress=Math.max(0,Math.min(1,progress));
+ const p=transitionSunrise?1-transitionProgress:transitionProgress;
+ const compact=root.clientWidth<=600;
+ // The moonless transition sky is decorative; the actual calendar is untouched.
+ // Set the values from one timeline, rather than depending on CSS animation playback rates.
+ transitionWarm.style.setProperty('filter','brightness('+(1-.33*p).toFixed(4)+')');
+ transitionNight.style.setProperty('opacity',transitionEase(.035,.94,p).toFixed(4));
+ transitionHorizon.style.setProperty('filter','brightness('+(1-.52*p).toFixed(4)+')');
+ const sunTop=reduced.matches?52:(compact?22+62*p:31+53*p);
+ const sunAlpha=reduced.matches?1-transitionEase(.16,.78,p):1-transitionEase(.72,.94,p);
+ transitionSun.style.setProperty('top',sunTop.toFixed(3)+'%');
+ transitionSun.style.setProperty('opacity',sunAlpha.toFixed(4));
+}
+function stopSkyTransitionFrames(){
+ transitionRun++;
+ if(transitionFrame)cancelAnimationFrame(transitionFrame);
+ transitionFrame=0;
+}
+function animateSkyTransition(to,duration,token,finished,ease){
+ stopSkyTransitionFrames();
+ const run=transitionRun,from=transitionProgress;
+ let elapsed=0,last=null;
+ function frame(now){
+  if(run!==transitionRun||token!==palaceToken||sunsetTransition.hidden)return;
+  // Count visible frames, so returning from a background tab cannot skip the ending.
+  if(last!==null)elapsed+=Math.max(0,Math.min(100,now-last));
+  last=now;
+  const t=Math.min(1,elapsed/duration);
+  renderSkyTransition(from+(to-from)*(ease?transitionEase(0,1,t):t));
+  if(t<1)transitionFrame=requestAnimationFrame(frame);
+  else{transitionFrame=0;if(finished)finished();}
+ }
+ transitionFrame=requestAnimationFrame(frame);
 }
 function resetTransitionMessage(){
- transitionMessage.inert=false;transitionMessage.removeAttribute('aria-hidden');
+ transitionMessage.hidden=false;transitionMessage.inert=false;transitionMessage.removeAttribute('aria-hidden');
 }
 function hideSkyTransition(){
- clearTimeout(transitionPauseTimer);transitionPauseTimer=0;transitionFinish=null;
+ stopSkyTransitionFrames();transitionFinish=null;
  sunsetTransition.hidden=true;sunsetTransition.classList.remove('running','dissolve','sunrise','finishing','reading-hold','fallback-fast');
  resetTransitionMessage();
 }
 function startSkyTransition(direction,finish,token){
  if(token!==palaceToken)return;
- clearTimeout(transitionPauseTimer);transitionPauseTimer=0;resetTransitionMessage();
- const sunrise=direction==='sunrise';
+ stopSkyTransitionFrames();resetTransitionMessage();
+ transitionSunrise=direction==='sunrise';
  sunsetTransition.classList.remove('running','dissolve','finishing','reading-hold','fallback-fast');
- sunsetTransition.classList.toggle('sunrise',sunrise);
- $('transitionTitle').textContent=sunrise?'Sunrise':'Sunset';
+ sunsetTransition.classList.toggle('sunrise',transitionSunrise);
+ $('transitionTitle').textContent=transitionSunrise?'Sunrise':'Sunset';
  $('transitionText').textContent=TRANSITION_MESSAGES[direction];
  $('transitionText').scrollTop=0;
- transitionContinue.textContent=sunrise?'Continue to the palace ❤️':'Continue to the stars ❤️';
- transitionContinue.disabled=false;transitionFinish=finish;sunsetTransition.hidden=false;
+ transitionContinue.textContent=transitionSunrise?'Continue to the palace ❤️':'Continue to the stars ❤️';
+ transitionContinue.disabled=false;transitionFinish=finish;
+ renderSkyTransition(0);sunsetTransition.hidden=false;
  requestAnimationFrame(()=>{
-  if(token!==palaceToken)return;
+  if(token!==palaceToken||!transitionFinish)return;
   sunsetTransition.classList.add('running');$('transitionText').focus({preventScroll:true});
-  if(reduced.matches||!transitionFinish)return;
-  // Reserve the second half of the scene even if reading takes several minutes.
-  transitionPauseTimer=setTimeout(()=>{
-   if(token!==palaceToken||!transitionFinish)return;
-   const animations=skyTransitionAnimations();
-   if(animations.length){
-    for(const a of animations){a.pause();a.currentTime=Math.min(Number(a.currentTime)||0,TRANSITION_READING_LIMIT);}
-   }else sunsetTransition.classList.add('reading-hold');
-  },TRANSITION_READING_LIMIT);
+  // Only the first 26% can play during reading. The remainder is always saved.
+  animateSkyTransition(TRANSITION_READING_PROGRESS,TRANSITION_READING_MS,token,null,false);
  });
 }
 transitionContinue.addEventListener('click',()=>{
  if(!transitionFinish||sunsetTransition.hidden)return;
  const finish=transitionFinish,token=palaceToken;transitionFinish=null;transitionContinue.disabled=true;
- clearTimeout(transitionPauseTimer);transitionPauseTimer=0;
+ stopSkyTransitionFrames();
+ sunsetTransition.classList.add('running','finishing');
  sunsetTransition.focus({preventScroll:true});
  transitionMessage.inert=true;transitionMessage.setAttribute('aria-hidden','true');
- sunsetTransition.classList.add('finishing');
- if(reduced.matches){finish();return;}
- // Fade only the message first; then accelerate the existing animations
- // without restarting or jumping back to the beginning of the sky.
+ // Do not reveal the destination here: the card goes first, then the sky finishes.
  setTimeout(()=>{
   if(token!==palaceToken||sunsetTransition.hidden)return;
-  const animations=skyTransitionAnimations();
-  sunsetTransition.classList.remove('reading-hold');
-  if(animations.length){
-   for(const a of animations){
-    const end=Number(a.effect.getComputedTiming().endTime);
-    const remaining=Math.max(0,end-(Number(a.currentTime)||0));
-    if(!remaining)continue;
-    const rate=Math.max(1,remaining/TRANSITION_FINISH_MS);
-    if(typeof a.updatePlaybackRate==='function')a.updatePlaybackRate(rate);else a.playbackRate=rate;
-    a.play();
-   }
-  }else sunsetTransition.classList.add('fallback-fast');
-  setTimeout(()=>{
-   if(token!==palaceToken||sunsetTransition.hidden)return;
-   // Let the complete sunrise or sunset linger before the next scene fades in.
-   for(const a of animations){try{a.finish();}catch{}}
-   setTimeout(()=>{if(token===palaceToken&&!sunsetTransition.hidden)finish();},250);
-  },TRANSITION_FINISH_MS);
+  transitionMessage.hidden=true;
+  animateSkyTransition(1,TRANSITION_FINISH_MS,token,()=>{
+   // A visible final frame and a brief hold come before the original scene fade.
+   setTimeout(()=>{if(token===palaceToken&&!sunsetTransition.hidden)finish();},650);
+  },true);
  },300);
 });
 function resetPalace(){
