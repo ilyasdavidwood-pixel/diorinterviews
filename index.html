@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="System verification.">
 <title>System Verification</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=visible-transitions-1">
 <script src="content.js" defer></script>
-<script src="script.js" defer></script>
+<script src="script.js?v=visible-transitions-1" defer></script>
 </head>
 <body>
 <main class="experience sealed" id="experience">
@@ -106,10 +106,10 @@
     </section>
   </section>
   <div id="sunsetTransition" class="sunset-transition" tabindex="-1" hidden>
-    <div class="sunset-warm" aria-hidden="true"></div>
-    <div class="setting-sun" aria-hidden="true"></div>
-    <div class="setting-horizon" aria-hidden="true"></div>
-    <div class="sunset-night" aria-hidden="true"></div>
+    <div id="transitionWarm" class="sunset-warm" aria-hidden="true"></div>
+    <div id="transitionSun" class="setting-sun" aria-hidden="true"></div>
+    <div id="transitionHorizon" class="setting-horizon" aria-hidden="true"></div>
+    <div id="transitionNight" class="sunset-night" aria-hidden="true"></div>
     <section id="transitionMessage" class="transition-message" role="dialog" aria-modal="true" aria-labelledby="transitionTitle" aria-describedby="transitionText">
       <h2 id="transitionTitle"></h2>
       <p id="transitionText" tabindex="0"></p>
