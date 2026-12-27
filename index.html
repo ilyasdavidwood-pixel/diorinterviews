@@ -105,12 +105,12 @@
       </div>
     </section>
   </section>
-  <div id="sunsetTransition" class="sunset-transition" hidden>
+  <div id="sunsetTransition" class="sunset-transition" tabindex="-1" hidden>
     <div class="sunset-warm" aria-hidden="true"></div>
     <div class="setting-sun" aria-hidden="true"></div>
     <div class="setting-horizon" aria-hidden="true"></div>
     <div class="sunset-night" aria-hidden="true"></div>
-    <section class="transition-message" role="dialog" aria-modal="true" aria-labelledby="transitionTitle" aria-describedby="transitionText">
+    <section id="transitionMessage" class="transition-message" role="dialog" aria-modal="true" aria-labelledby="transitionTitle" aria-describedby="transitionText">
       <h2 id="transitionTitle"></h2>
       <p id="transitionText" tabindex="0"></p>
       <button id="transitionContinue" type="button"></button>
