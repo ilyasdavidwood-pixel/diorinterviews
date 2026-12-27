@@ -229,3 +229,142 @@ h1,.dua-card h2{font-family:Playfair,Georgia,serif}
 @keyframes countdown-shine{0%{filter:brightness(1.4);transform:scale(1.04)}100%{filter:brightness(1);transform:scale(1)}}
 @media(max-width:600px){.terminal-body{padding:14px}.terminal-log{height:62px;min-height:62px}.verify-days{gap:5px;margin:10px 0}.verify-days button{padding:10px}.terminal-head{padding:10px 12px}.terminal-output,.terminal-footer{margin:8px 0}.command-form{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.terminal-rain{display:none}.verify-days button.scanning,.mainframe.auth-burst .terminal,.countdown:not([hidden]){animation:none!important}}
+
+/* Full-bleed night sky. The only exclusions are the moon and actual controls. */
+.experience .sky{inset:0;overflow:hidden}
+.moon{top:50%}
+.intro{top:max(22px,env(safe-area-inset-top));width:min(62%,1000px);margin-inline:auto;padding-inline:12px}
+.intro h1{max-width:100%;font-size:clamp(25px,3.35vw,48px);text-shadow:0 2px 20px #050716,0 0 36px #151322d0}
+.intro>p:last-child{text-shadow:0 1px 10px #050612,0 0 20px #080a19}
+.controls{top:max(18px,env(safe-area-inset-top));bottom:auto;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));padding:0;display:flex;flex-direction:row;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:12px}
+.controls>button,.controls .today-button{pointer-events:auto}
+.controls .memory-button,.controls .today-button{font-size:14px;padding:12px 16px;background:#0c1222cb;box-shadow:0 3px 20px #04051232}
+.today-cluster{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#progressLabel{padding-right:3px;text-shadow:0 1px 8px #000;font-size:12px}
+.experience:not(.sealed) .date-tester{top:max(72px,calc(env(safe-area-inset-top) + 58px));left:max(18px,env(safe-area-inset-left))}
+.experience.zoomed .controls *,.experience.celebrating .controls *,.experience.opening-reveal .controls *{pointer-events:none}
+@media(max-width:1100px){
+ .intro{width:min(86%,760px);top:max(76px,calc(env(safe-area-inset-top) + 60px))}
+ .test-enabled .intro{top:max(123px,calc(env(safe-area-inset-top) + 115px))}
+ .intro h1{font-size:clamp(25px,4.3vw,40px)}
+}
+@media(max-width:600px){
+ .controls{top:max(10px,env(safe-area-inset-top));left:max(9px,env(safe-area-inset-left));right:max(9px,env(safe-area-inset-right));gap:6px}
+ .controls .memory-button,.controls .today-button{font-size:12px;padding:10px 11px;gap:6px}
+ .today-cluster{gap:5px}
+ #progressLabel{font-size:11px}
+ .intro{width:96%;top:max(65px,calc(env(safe-area-inset-top) + 56px));padding-inline:12px}
+ .test-enabled .intro{top:max(112px,calc(env(safe-area-inset-top) + 100px))}
+ .intro h1{font-size:clamp(21px,5.75vw,29px)}
+ .intro>p:last-child{font-size:14px;margin-top:7px}
+ .experience:not(.sealed) .date-tester{top:max(56px,calc(env(safe-area-inset-top) + 48px));left:max(9px,env(safe-area-inset-left))}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .intro,.test-enabled .intro{width:56%;top:9px;padding-inline:4px}
+ .intro h1{font-size:clamp(17px,2.5vw,22px)}
+ .intro>p:last-child{font-size:12px;margin-top:3px}
+ .controls{top:9px;left:9px;right:9px}
+ .controls .memory-button,.controls .today-button{padding:8px 11px;font-size:11px}
+ .experience:not(.sealed) .date-tester{top:46px;left:9px}
+ .date-tester{max-width:220px}
+ .date-tester input,.date-tester button{font-size:10px;padding:4px}
+ .date-tester label{font-size:10px}
+}
+
+/* Palace entrance: photographic art stays aligned with its interactive areas. */
+.sky-left{display:flex;align-items:flex-start;gap:8px}
+.controls .palace-return{color:#e9d2a7;padding:12px 13px}
+.inside-palace .sky,.inside-palace .intro,.inside-palace .controls,.inside-palace .clouds,.inside-palace .sky-haze{visibility:hidden}
+.palace{position:absolute;inset:0;z-index:34;isolation:isolate;overflow:hidden;background:#241921;color:#fff4dc}
+.palace[hidden],.sunset-transition[hidden],.treasure-dialog[hidden]{display:none}
+.palace-backdrop{position:absolute;inset:-25px;background:linear-gradient(180deg,#45283c70,#2b1827a9),url('assets/palace-sunset.png') center/cover;filter:blur(16px);z-index:-1}
+.palace-room{position:absolute;left:50%;top:50%;width:max(100vw,177.684dvh);aspect-ratio:1672/941;transform:translate(-50%,-50%);transform-origin:50% 47%;transition:transform 1.45s cubic-bezier(.22,.74,.16,1),filter 1.45s;isolation:isolate}
+.palace-art{width:100%;height:100%;display:block;object-fit:fill;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.palace-header{position:absolute;z-index:3;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);text-align:center;pointer-events:none;width:min(70%,600px);filter:drop-shadow(0 2px 8px #542222c2)}
+.palace-header h2{font:400 clamp(29px,4vw,55px)/1.1 Caveat,cursive;color:#fff3db;margin:0;text-shadow:0 1px 10px #44231a}
+.palace-header h2 span{color:#db2948}
+.palace-header p{font:italic 16px/1.3 Georgia,serif;margin:7px 0 0;color:#fffaf1;text-shadow:0 1px 8px #3d1b13}
+.palace-hotspot{position:absolute;left:var(--x);top:var(--y);width:var(--hw);height:var(--hh);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;appearance:none;border:0;background:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;color:white}
+.treasure-mark{position:relative;width:24px;height:24px;flex-shrink:0;border:1px solid #fff9e3d1;border-radius:50%;background:#fdf0c850;box-shadow:0 0 0 4px #fff2cf29,0 0 20px #fff0b3b0;transition:transform .25s,background .25s}
+.treasure-mark:before{content:'';position:absolute;inset:8px;border-radius:50%;background:#fff5d5;box-shadow:0 0 8px #fff7dd}
+.treasure-mark:after{content:'';position:absolute;inset:-5px;border:1px solid #fff0b5a0;border-radius:50%;animation:treasure-pulse 2.8s ease-out infinite}
+@keyframes treasure-pulse{0%{transform:scale(.75);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+.treasure-label{white-space:nowrap;padding:5px 9px;border:1px solid #ffebc96b;border-radius:99px;background:#35222cba;box-shadow:0 2px 7px #41222255;color:#fff7e6;font:12px/1.15 Arial,sans-serif;letter-spacing:.025em;backdrop-filter:blur(7px)}
+.palace-hotspot:hover .treasure-mark,.palace-hotspot:focus-visible .treasure-mark{transform:scale(1.18);background:#ffe9b199}
+.palace-hotspot.holding .treasure-mark{animation:hold-ring .68s linear forwards}
+@keyframes hold-ring{from{transform:scale(1);box-shadow:0 0 0 2px #fff4c850,0 0 14px #fff4b8}to{transform:scale(1.42);box-shadow:0 0 0 10px #fff4c8a0,0 0 30px #ffe6a4}}
+.palace-exit{position:absolute;left:50%;top:68%;transform:translate(-50%,-50%);border:1px solid #ffdda7b0;border-radius:999px;padding:13px 22px;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#432d32df,#5d3d33cc);color:#ffefcf;font:14px Arial,sans-serif;box-shadow:0 0 24px #f7c8854d,0 6px 28px #4d2d224d;backdrop-filter:blur(8px);z-index:2;white-space:nowrap}
+.palace-exit:hover,.palace-mobile-exit:hover{background:#6c473bef;border-color:#ffe5b4}
+.palace-hint{position:absolute;z-index:5;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;color:#fff2d5;text-shadow:0 1px 10px #2b1e20;font:14px/1.35 Arial,sans-serif;margin:0;pointer-events:none;min-height:20px}
+.palace-mobile-actions{display:none}
+.treasure-dialog{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#20172570;backdrop-filter:blur(5px);padding:22px}
+.treasure-paper{width:min(100%,580px);max-height:78dvh;overflow:auto;text-align:center;border:1px solid #e6bb8caa;border-radius:22px;padding:clamp(24px,5vw,44px);background:radial-gradient(ellipse at top,#4c3443f7,#251b2bf5 72%);box-shadow:0 20px 90px #170e18a0;animation:treasure-in .5s ease-out}
+@keyframes treasure-in{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.treasure-kicker{margin:0 0 14px;color:#ecc59b;text-transform:uppercase;letter-spacing:.2em;font:12px/1.3 Arial,sans-serif}
+.treasure-message{margin:0;white-space:pre-wrap;color:#fff0df;font:400 clamp(24px,4vw,34px)/1.35 Caveat,cursive}
+.treasure-ornament{color:#f1c489;margin:18px 0;font-size:20px}
+#closeTreasure{border:1px solid #eac18f70;border-radius:99px;background:#e4b38315;color:#f9e4cb;padding:12px 18px;font:14px Arial,sans-serif}
+#closeTreasure:hover{background:#e4b38338}
+.experience.inside-palace .date-tester{top:max(9px,env(safe-area-inset-top));left:max(9px,env(safe-area-inset-left))}
+.palace.walking-out .palace-room{transform:translate(-50%,-50%) scale(2.8);filter:brightness(.5) saturate(.7)}
+.palace.walking-out .palace-header,.palace.walking-out .palace-hotspot,.palace.walking-out .palace-exit,.palace.walking-out .palace-mobile-actions,.palace.walking-out .palace-hint{opacity:0;pointer-events:none;transition:opacity .45s}
+.sunset-transition{position:absolute;inset:0;z-index:39;pointer-events:none;overflow:hidden;background:#563748;opacity:0;transition:opacity .75s}
+.sunset-transition.running{opacity:1}
+.sunset-transition.dissolve{opacity:0}
+.sunset-warm{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 64%,#ffdc80 0%,#fca26935 19%,transparent 48%),linear-gradient(180deg,#493e68 0%,#9f5b77 32%,#ed8074 50%,#e9b06c 68%,#704558 81%,#1b2237 100%);animation:sunset-dim 3.4s ease-in forwards}
+.setting-sun{position:absolute;left:50%;top:48%;width:clamp(62px,11vw,150px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 45% 45%,#fff8d2,#ffd477 52%,#ffa55c 100%);box-shadow:0 0 60px #ffb16f,0 0 120px #f6aa735b;transform:translate(-50%,-50%);animation:sun-descend 3.1s cubic-bezier(.42,0,.53,1) forwards}
+.setting-horizon{position:absolute;left:-5%;right:-5%;top:68%;bottom:-5%;background:linear-gradient(180deg,#45374e,#10192c 35%,#070b18);clip-path:polygon(0 9%,8% 2%,19% 9%,32% 0,45% 7%,54% 5%,68% 10%,81% 1%,92% 9%,100% 2%,100% 100%,0 100%)}
+.sunset-night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#251f3d 0%,#10162d 38%,#090e20 66%,#040713 100%);opacity:0;animation:night-rise 3.5s ease-in-out forwards}
+@keyframes sun-descend{0%{top:48%;opacity:1}80%{top:77%;opacity:1}100%{top:85%;opacity:0}}
+@keyframes sunset-dim{0%{filter:brightness(1)}100%{filter:brightness(.25)}}
+@keyframes night-rise{0%,25%{opacity:0}100%{opacity:1}}
+@media(max-width:720px) and (orientation:portrait){
+ .palace-header{top:max(70px,calc(env(safe-area-inset-top) + 58px));width:94%}
+ .palace-header h2{font-size:36px}
+ .palace-header p{font-size:14px}
+ .palace-room{width:100vw;top:42%;box-shadow:0 0 35px #321e27a0}
+ .treasure-mark{width:17px;height:17px}
+ .treasure-mark:before{inset:5px}
+ .treasure-label{display:none}
+ .palace-exit{font-size:11px;padding:7px 10px;top:72%}
+ .palace-mobile-actions{position:absolute;left:16px;right:16px;bottom:max(36px,calc(env(safe-area-inset-bottom) + 24px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;z-index:3}
+ .palace-mobile-actions button{border:1px solid #e3b38c70;border-radius:12px;background:#422c39bb;min-height:41px;color:#fff3df;font:13px Arial,sans-serif;touch-action:manipulation;user-select:none}
+ .palace-mobile-actions button.holding{animation:mobile-hold .68s linear forwards}
+ @keyframes mobile-hold{to{background:#9d6d50;box-shadow:inset 0 0 0 1px #ffedc2}}
+ .palace-mobile-exit{grid-column:1/-1;padding:11px;background:#8b594dd9!important}
+ .palace-hint{font-size:12px;bottom:10px}
+ .experience.inside-palace .date-tester{left:9px}
+ .controls .palace-return{font-size:11px;padding:10px 8px}
+ .sky-left{gap:4px}
+}
+@media(max-width:370px){.sky-left{gap:3px}.controls .palace-return{padding:10px 6px}.controls .memory-button{padding:10px 7px}.controls .today-button{padding:10px 8px;font-size:11px}.palace-mobile-actions{left:10px;right:10px}}
+@media(max-height:520px) and (orientation:landscape){.palace-header h2{font-size:30px}.palace-header p{font-size:12px}.palace-exit{font-size:12px;padding:9px 15px}.treasure-label{font-size:10px}.treasure-mark{width:18px;height:18px}.treasure-mark:before{inset:5px}.controls .palace-return{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.palace-room,.sunset-transition{transition:none}.treasure-mark:after,.sunset-warm,.setting-sun,.sunset-night,.treasure-paper{animation:none!important}}
+@media(max-aspect-ratio:8/5) and (min-width:721px){.palace-room{width:100vw}}
+
+
+/* The left controls are nested; explicitly restore their pointer events. */
+.controls .sky-left button{pointer-events:auto}
+.experience.zoomed .controls .sky-left button,.experience.celebrating .controls .sky-left button,.experience.opening-reveal .controls .sky-left button{pointer-events:none}
+@media(max-width:720px) and (orientation:portrait){.palace-mobile-actions{grid-template-columns:repeat(4,minmax(0,1fr))}.palace-mobile-actions button{font-size:12px;padding:5px}}
+
+.treasure-message.long-message{font-size:clamp(21px,3.4vw,28px);line-height:1.4}
+
+
+/* Readable sunrise and sunset: the original sky plays slowly in either
+   direction, while the message stays until the reader chooses to continue. */
+.sunset-transition{display:grid;place-items:end center;pointer-events:auto;padding:16px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.sunset-transition.dissolve{pointer-events:none}
+.sunset-transition .sunset-warm,.sunset-transition .setting-sun,.sunset-transition .sunset-night{animation-duration:30s}
+.sunset-transition.sunrise .sunset-warm,.sunset-transition.sunrise .setting-sun,.sunset-transition.sunrise .sunset-night{animation-direction:reverse}
+.transition-message{position:relative;z-index:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(10px,2vh,18px);width:min(100%,740px);max-height:min(64dvh,100%);padding:clamp(18px,3vw,30px);overflow:hidden;border:1px solid #f3d9b37d;border-radius:24px;text-align:center;color:#fff3df;background:linear-gradient(145deg,#382437e8,#18172ae8);box-shadow:0 18px 70px #100b2366,0 0 40px #e4ad8c18;backdrop-filter:blur(14px)}
+.transition-message h2{margin:0;color:#ffe1b5;font:400 clamp(22px,3vw,32px)/1.1 Georgia,serif}
+.transition-message p{margin:0;min-height:0;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;font:400 clamp(16px,2vw,22px)/1.6 Georgia,serif;scrollbar-color:#a9929270 transparent}
+.transition-message p:focus{outline:none}
+.transition-message button{justify-self:center;max-width:100%;border:1px solid #f5d3ac9c;border-radius:999px;background:#f1d3ac18;color:#fff0d6;padding:12px 24px;font:14px/1.3 Arial,sans-serif;transition:background .2s}
+.transition-message button:hover{background:#f1d3ac38}
+.transition-message button:disabled{cursor:default}
+@media(max-width:600px){.transition-message{max-height:68dvh;gap:10px;padding:18px 15px}.transition-message p{font-size:16px;line-height:1.55}.sunset-transition .setting-sun{animation-name:sun-descend-mobile}}
+@keyframes sun-descend-mobile{0%{top:25%;opacity:1}80%{top:77%;opacity:1}100%{top:85%;opacity:0}}
+@media(max-height:520px) and (orientation:landscape){.transition-message{max-height:82dvh;padding:12px 16px;gap:8px}.transition-message p{font-size:15px;line-height:1.45}.transition-message h2{font-size:22px}.transition-message button{padding:8px 16px}}
+@media(prefers-reduced-motion:reduce){.sunset-transition:not(.sunrise) .sunset-night{opacity:1}.sunset-transition.sunrise .sunset-night{opacity:0}}
