@@ -490,6 +490,7 @@ const PALACE_MESSAGES={
  flowers:{title:'Flowers',message:'Every day, inshaAllah, I want you to have beautiful flowers. Flowers reflect the beauty of Allah’s perfection, and you reflect the beauty of Allah’s most perfect creation.'},
  prayer:{title:'Prayer mat',message:'I will always worship Allah and make dua for the most perfect love and marriage with you that Allah could will, one that lasts from now until forever, inshaAllah. May Allah bless us to be move together from this Dunya into Jannatul Firdaus forever, habibti.'},
  quran:{title:'Qur’an',message:'May our love always grow, habibti, and may our hearts always find their way back to Allah. May we grow closer to Him, and through our closeness to Him, grow closer to one another. May we always walk the right path together, strengthening our sabr, deepening our tawakkul, and placing our trust entirely in His beautiful plans for us. When tests come our way, may we turn to Allah and he grow our love together and our love with him our patience, kindness and understanding. May our love be a means of bringing us closer to Him, and may Allah bless our journey together, walking the path to him, from this dunya to the gardens of Jannah, together forever habibti. Ameen.'},
+ house:{title:'House',message:'inshallah habibti, may Allah grant be the ability tobuild you a home, a perfect home to house the perfect person and me with you'},
  sunset:{title:'Sunset',message:'There are two beautiful things in my sight: you and the sunset. And you’re the most beautiful, habibti.'}
 };
 function cancelHold(showHint=false){
@@ -532,7 +533,7 @@ const TRANSITION_MESSAGES={
 let transitionFinish=null,transitionRun=0,transitionFrame=0,transitionProgress=0,transitionSunrise=false;
 const transitionContinue=$('transitionContinue'),transitionMessage=$('transitionMessage');
 const transitionWarm=$('transitionWarm'),transitionSun=$('transitionSun'),transitionHorizon=$('transitionHorizon'),transitionNight=$('transitionNight');
-const TRANSITION_READING_PROGRESS=.26,TRANSITION_READING_MS=26000,TRANSITION_FINISH_MS=4700;
+const TRANSITION_READING_PROGRESS=.26,TRANSITION_READING_MS=26000,TRANSITION_FINISH_MS=3700;
 function transitionEase(a,b,x){
  const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);
 }
